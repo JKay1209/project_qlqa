@@ -27,9 +27,19 @@ public static class Protocol
     public const string TableStatus = "TABLE_STATUS"; // TABLE_STATUS|{TableChangedEvent}
     public const string Tables = "TABLES";          // TABLES|[TableDto]
     public const string Orders = "ORDERS";          // ORDERS|[OrderDto]
+  
+    // ---- Tự tìm Server bằng UDP Broadcast (Task 14) ----
+    // Cả hai gói đều được mã hóa bằng PacketCodec.
+    public const int DiscoveryPort = 9001;
+    public const string Discover = "DISCOVER";          // Client -> broadcast: DISCOVER
+    public const string DiscoverOk = "DISCOVER_OK";     // Server -> Client:    DISCOVER_OK|{tcpPort}
 
+    // Lệnh Server chấp nhận từ Client (Task 18: kiểm tra kiểu lệnh)
+    public static readonly IReadOnlySet<string> ClientCommands =
+        new HashSet<string> { Auth, Ping, Sync, Order, Item, Table };
+}
 
-    // =========================== split/merge table ====================================
+    // =========================== split/merge table (task21) ====================================
     // ---- Client -> Server ----
     public const string MergeTables = "MERGE";    // MERGE|{requestId:N}|{MergeTablesRequest}
     public const string SplitTable = "SPLIT";    // SPLIT|{requestId:N}|{SplitTableRequest}
@@ -43,4 +53,3 @@ public static class Protocol
     public static readonly IReadOnlySet<string> ClientCommands =
         new HashSet<string> { Auth, Ping, Sync, Order, Item, Table,
                             MergeTables, SplitTable, LockTables, UnlockTables };
-}

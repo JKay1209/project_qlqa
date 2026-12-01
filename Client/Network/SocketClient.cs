@@ -19,6 +19,9 @@ internal sealed class SocketClientOptions
     public string Host { get; set; } = "127.0.0.1";
     public int Port { get; set; } = 9000;
 
+    // Bộ mã hóa AES dùng chung với Server (Task 13)
+    public PacketCodec Codec { get; set; } = null!;
+
     public TimeSpan ConnectTimeout { get; set; } = TimeSpan.FromSeconds(5);
     public TimeSpan SendTimeout { get; set; } = TimeSpan.FromSeconds(5);
 
@@ -131,7 +134,7 @@ internal sealed class SocketClient : IAsyncDisposable
         var socket = Volatile.Read(ref _socket);
         if (socket is null || State != ConnectionState.Connected) return false;
 
-        byte[] data = Encoding.UTF8.GetBytes(line + "\n");
+        byte[] data = Encoding.UTF8.GetBytes(_opt.Codec.Encode(line) + "\n");
 
         try
         {
@@ -313,8 +316,15 @@ internal sealed class SocketClient : IAsyncDisposable
             {
                 if (chars[i] == '\n')
                 {
-                    string text = line.ToString().TrimEnd('\r');
+                    string raw = line.ToString().TrimEnd('\r');
                     line.Clear();
+
+                    // Task 13: gói Server gửi phải giải mã được, không thì bỏ qua
+                    if (!_opt.Codec.TryDecode(raw, out string text, out string? why))
+                    {
+                        Debug.WriteLine($"[SocketClient] Bỏ gói từ Server: {why}");
+                        continue;
+                    }
 
                     if (text == Protocol.Pong) OnPong();   // heartbeat nội bộ, không phát lên tầng trên
                     else RaiseMessage(text);

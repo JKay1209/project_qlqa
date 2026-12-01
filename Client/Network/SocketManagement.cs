@@ -1,4 +1,5 @@
-﻿namespace Client.Network;
+﻿using Shared.Protocol;
+namespace Client.Network;
 
 // Giữ 1 kết nối Socket dùng chung cho cả app
 // Địa chỉ Server: biến môi trường QLQA_SERVER_HOST / QLQA_SERVER_PORT,
@@ -18,7 +19,26 @@ internal static class SocketManager
 
     public static RealtimeConnection Realtime =>
         _realtime ?? throw new InvalidOperationException("Chưa gọi SocketManager.Start().");
+    // Task 14: tự tìm Server bằng UDP Broadcast rồi mới kết nối.
+    // Đặt QLQA_SERVER_HOST thì dùng đúng địa chỉ đó, không dò.
+    // Không dò ra thì quay về mặc định 127.0.0.1:9000.
+    public static void StartAuto()
+    {
+        if (_connection is not null) return;
 
+        if (Environment.GetEnvironmentVariable("QLQA_SERVER_HOST") is null)
+        {
+            var codec = PacketCodec.FromBase64(Environment.GetEnvironmentVariable("QLQA_AES_KEY"));
+            var found = Task.Run(() => ServerDiscovery.FindAsync(codec)).GetAwaiter().GetResult();
+            if (found is { } f)
+            {
+                Start(f.Host, f.Port);
+                return;
+            }
+        }
+
+        Start();
+    }
     public static void Start(string? host = null, int? port = null)
     {
         if (_connection is not null) return;
@@ -29,7 +49,8 @@ internal static class SocketManager
                 ?? Environment.GetEnvironmentVariable("QLQA_SERVER_HOST")
                 ?? "127.0.0.1",
             Port = port
-                ?? (int.TryParse(Environment.GetEnvironmentVariable("QLQA_SERVER_PORT"), out int p) ? p : 9000)
+                ?? (int.TryParse(Environment.GetEnvironmentVariable("QLQA_SERVER_PORT"), out int p) ? p : 9000),
+            Codec = PacketCodec.FromBase64(Environment.GetEnvironmentVariable("QLQA_AES_KEY"))
         };
 
         _connection = new SocketClient(options);
