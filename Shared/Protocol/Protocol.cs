@@ -29,6 +29,7 @@ public static class Protocol
     public const string Orders = "ORDERS";          // ORDERS|[OrderDto]
 
 
+
     // ---- Tự tìm Server bằng UDP Broadcast (Task 14) ----
     // Cả hai gói đều được mã hóa bằng PacketCodec.
     public const int DiscoveryPort = 9001;
@@ -36,7 +37,7 @@ public static class Protocol
     public const string DiscoverOk = "DISCOVER_OK";     // Server -> Client:    DISCOVER_OK|{tcpPort}
 
 
-    // =========================== split/merge table ====================================
+    // =========================== split/merge table (task21) ====================================
     // ---- Client -> Server ----
     public const string MergeTables = "MERGE";    // MERGE|{requestId:N}|{MergeTablesRequest}
     public const string SplitTable = "SPLIT";    // SPLIT|{requestId:N}|{SplitTableRequest}
