@@ -29,6 +29,7 @@ builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailO
 builder.Services.AddSingleton<EmailService>();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<TokenBlacklist>();
+builder.Services.AddSingleton<LoginThrottle>();
 
 // Chuẩn bị cho real-time
 builder.Services.AddSignalR();
