@@ -40,6 +40,7 @@ public class TcpSocketServer(
         Channel.CreateBounded<(ClientSession, string)>(new BoundedChannelOptions(1000) { SingleReader = true });
 
     private ConnectionLimiter _limiter = null!;             // tạo sau khi cấu hình đã được kiểm tra
+    private readonly IpBanList _bans = new();               // Task 26, chỉ luồng select dùng
     private long _rejected;
     private long _lastRejectLogTicks;
     private long _nextSweepTicks;                           // lần quét zombie kế tiếp (Environment.TickCount64)
@@ -199,6 +200,12 @@ public class TcpSocketServer(
             }
 
             var session = new ClientSession(registry.NextId(), client, Wake);
+            if (_bans.IsBanned(IpOf(session), out var left))
+            {
+                Reject(session, $"IP đang bị chặn tạm thời, thử lại sau {Math.Ceiling(left.TotalMinutes)} phút.");
+                continue;
+            }
+
             if (!_limiter.TryAcquire(IpOf(session), out string? reason))
             {
                 Reject(session, reason!);
@@ -249,6 +256,13 @@ public class TcpSocketServer(
 
             foreach (var raw in lines)
             {
+                // Task 26: Token Bucket, kiểm tra trước khi tốn công giải mã
+                if (!session.TryConsumeToken(_opt.RateLimitBurst, _opt.RateLimitPerSecond))
+                {
+                    if (RegisterViolation(session, "gửi quá nhanh (vượt giới hạn tốc độ)")) return;
+                    continue;
+                }
+
                 // Task 13 + 18: giải mã, kiểm tra magic và kiểu lệnh trước khi cho vào hệ thống
                 if (!codec.TryDecode(raw, out string line, out string? why)
                     || !Protocol.ClientCommands.Contains(line.Split(Protocol.Separator, 2)[0]))
@@ -304,7 +318,14 @@ public class TcpSocketServer(
             session.Id, reason, session.Violations, _opt.MaxPacketViolations);
 
         if (session.Violations < _opt.MaxPacketViolations) return false;
+
         Close(session, "gửi quá nhiều gói sai định dạng");
+
+        // Task 26: ngắt nhiều lần thì chặn luôn IP trong một thời gian
+        if (_bans.AddStrike(IpOf(session), _opt.BanThreshold, TimeSpan.FromMinutes(_opt.BanMinutes)))
+            logger.LogWarning("Đã chặn IP {Ip} trong {Minutes} phút vì vi phạm nhiều lần.",
+                IpOf(session), _opt.BanMinutes);
+
         return true;
     }
     private void Guard(ClientSession session, Action action)

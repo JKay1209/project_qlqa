@@ -43,6 +43,29 @@ public sealed class ClientSession : IDisposable
     // Số gói sai định dạng đã gửi (chỉ luồng select dùng nên không cần khóa)
     public int Violations { get; set; }
 
+
+    // Token Bucket: mỗi gói nhận được tốn 1 token, token nạp lại theo thời gian.
+    // Chỉ luồng select dùng nên không cần khóa.
+    private double _tokens = -1;
+    private long _lastRefillMs;
+
+    public bool TryConsumeToken(int burst, double perSecond)
+    {
+        long now = Environment.TickCount64;
+        if (_tokens < 0)
+        {
+            _tokens = burst;
+            _lastRefillMs = now;
+        }
+
+        _tokens = Math.Min(burst, _tokens + (now - _lastRefillMs) / 1000.0 * perSecond);
+        _lastRefillMs = now;
+
+        if (_tokens < 1) return false;
+        _tokens -= 1;
+        return true;
+    }
+
     public bool HasPendingSend => _outbox.Count > 0;
 
     public DateTime LastActivityUtc => new(Interlocked.Read(ref _lastActivityTicks), DateTimeKind.Utc);
