@@ -38,6 +38,11 @@ public sealed class ClientSession : IDisposable
     public SessionUser? User { get => _user; set => _user = value; }
 
     public bool IsDisconnectRequested => _disconnectRequested;
+
+
+    // Số gói sai định dạng đã gửi (chỉ luồng select dùng nên không cần khóa)
+    public int Violations { get; set; }
+
     public bool HasPendingSend => _outbox.Count > 0;
 
     public DateTime LastActivityUtc => new(Interlocked.Read(ref _lastActivityTicks), DateTimeKind.Utc);

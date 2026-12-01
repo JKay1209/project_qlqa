@@ -26,7 +26,8 @@ public class TcpSocketServer(
     ILogger<TcpSocketServer> logger,
     IOptions<SocketServerOptions> options,
     ClientRegistry registry,
-    MessageRouter router) : BackgroundService
+    MessageRouter router,
+    PacketCodec codec) : BackgroundService
 {
     private const int SelectTimeoutMicroseconds = 500_000;   // dự phòng, bình thường được đánh thức ngay
     private const int MaxDeliveriesPerLoop = 256;
@@ -224,8 +225,8 @@ public class TcpSocketServer(
                 session.RemoteEndPoint, reason, total);
         }
 
-        string line = $"{Protocol.Error}|{JsonSerializer.Serialize(new ErrorResponse(reason), JsonDefaults.Options)}\n";
-        session.Socket.Send(Encoding.UTF8.GetBytes(line), SocketFlags.None, out _);
+        string plain = $"{Protocol.Error}|{JsonSerializer.Serialize(new ErrorResponse(reason), JsonDefaults.Options)}";
+        session.Socket.Send(Encoding.UTF8.GetBytes(codec.Encode(plain) + "\n"), SocketFlags.None, out _);
         session.Dispose();
     }
 
@@ -246,8 +247,16 @@ public class TcpSocketServer(
                 return;
             }
 
-            foreach (var line in lines)
+            foreach (var raw in lines)
             {
+                // Task 13 + 18: giải mã, kiểm tra magic và kiểu lệnh trước khi cho vào hệ thống
+                if (!codec.TryDecode(raw, out string line, out string? why)
+                    || !Protocol.ClientCommands.Contains(line.Split(Protocol.Separator, 2)[0]))
+                {
+                    if (RegisterViolation(session, why ?? "lệnh không hợp lệ")) return;
+                    continue;
+                }
+
                 if (line == Protocol.Ping)
                     Send(session, Protocol.Pong);        // heartbeat: trả ngay, không cần qua worker
                 else if (!_work.Writer.TryWrite((session, line)))
@@ -278,7 +287,7 @@ public class TcpSocketServer(
     private void Send(ClientSession session, string line)
         => Guard(session, () =>
         {
-            if (!session.Enqueue(Encoding.UTF8.GetBytes(line + "\n"), _opt.MaxPendingSendBytes))
+            if (!session.Enqueue(Encoding.UTF8.GetBytes(codec.Encode(line) + "\n"), _opt.MaxPendingSendBytes))
             {
                 Close(session, "client nhận quá chậm");
                 return;
@@ -287,6 +296,17 @@ public class TcpSocketServer(
         });
 
     // Cô lập lỗi: 1 client lỗi không được làm sập vòng select
+    // Trả true nếu đã ngắt client vì gửi sai quá nhiều
+    private bool RegisterViolation(ClientSession session, string reason)
+    {
+        session.Violations++;
+        logger.LogWarning("Client #{Id} gửi gói sai ({Reason}) {N}/{Max}",
+            session.Id, reason, session.Violations, _opt.MaxPacketViolations);
+
+        if (session.Violations < _opt.MaxPacketViolations) return false;
+        Close(session, "gửi quá nhiều gói sai định dạng");
+        return true;
+    }
     private void Guard(ClientSession session, Action action)
     {
         if (!_sessions.ContainsKey(session.Socket)) return;

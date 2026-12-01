@@ -1,4 +1,5 @@
-﻿namespace Client.Network;
+﻿using Shared.Protocol;
+namespace Client.Network;
 
 // Giữ 1 kết nối Socket dùng chung cho cả app
 // Địa chỉ Server: biến môi trường QLQA_SERVER_HOST / QLQA_SERVER_PORT,
@@ -29,7 +30,8 @@ internal static class SocketManager
                 ?? Environment.GetEnvironmentVariable("QLQA_SERVER_HOST")
                 ?? "127.0.0.1",
             Port = port
-                ?? (int.TryParse(Environment.GetEnvironmentVariable("QLQA_SERVER_PORT"), out int p) ? p : 9000)
+                ?? (int.TryParse(Environment.GetEnvironmentVariable("QLQA_SERVER_PORT"), out int p) ? p : 9000),
+            Codec = PacketCodec.FromBase64(Environment.GetEnvironmentVariable("QLQA_AES_KEY"))
         };
 
         _connection = new SocketClient(options);

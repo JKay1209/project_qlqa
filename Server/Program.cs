@@ -37,6 +37,10 @@ builder.Services.AddSignalR();
 builder.Services.Configure<SocketServerOptions>(builder.Configuration.GetSection(SocketServerOptions.SectionName));
 builder.Services.AddSingleton<ClientRegistry>();
 
+builder.Services.AddSingleton(sp =>
+    Shared.Protocol.PacketCodec.FromBase64(
+        sp.GetRequiredService<IOptions<SocketServerOptions>>().Value.AesKey));
+
 // Định tuyến order / trạng thái bàn
 builder.Services.AddSingleton<BackendRouting, RestaurantBackend>();
 builder.Services.AddSingleton(sp => new ProcessedOrderLog(Path.Combine(

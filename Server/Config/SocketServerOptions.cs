@@ -12,6 +12,11 @@ public class SocketServerOptions
     public int MaxClients { get; set; } = 100;              // tối đa client toàn Server
     public int MaxClientsPerIp { get; set; } = 10;          // tối đa kết nối trên mỗi IP
 
+
+    // ---- Mã hóa + kiểm tra gói (Task 13, 18) ----
+    public string AesKey { get; set; } = "";                // base64 của 32 byte, đặt trong User Secrets
+    public int MaxPacketViolations { get; set; } = 5;       // gói sai quá số lần này thì ngắt client
+
     public int ReceiveBufferBytes { get; set; } = 4096;     // buffer đọc mỗi lần của vòng select
     public int MaxLineBytes { get; set; } = 262_144;        // 1 dòng lệnh dài hơn -> ngắt client
     public int MaxPendingSendBytes { get; set; } = 4_194_304;   // client nhận quá chậm -> ngắt

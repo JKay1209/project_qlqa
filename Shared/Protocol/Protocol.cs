@@ -27,4 +27,8 @@ public static class Protocol
     public const string TableStatus = "TABLE_STATUS"; // TABLE_STATUS|{TableChangedEvent}
     public const string Tables = "TABLES";          // TABLES|[TableDto]
     public const string Orders = "ORDERS";          // ORDERS|[OrderDto]
+
+    // Lệnh Server chấp nhận từ Client (Task 18: kiểm tra kiểu lệnh)
+    public static readonly IReadOnlySet<string> ClientCommands =
+        new HashSet<string> { Auth, Ping, Sync, Order, Item, Table };
 }
