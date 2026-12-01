@@ -26,7 +26,9 @@ public class TcpSocketServer(
     ILogger<TcpSocketServer> logger,
     IOptions<SocketServerOptions> options,
     ClientRegistry registry,
-    MessageRouter router) : BackgroundService
+    MessageRouter router,
+    PacketCodec codec,
+    TableLockManager locks) : BackgroundService
 {
     private const int SelectTimeoutMicroseconds = 500_000;   // dự phòng, bình thường được đánh thức ngay
     private const int MaxDeliveriesPerLoop = 256;
@@ -310,7 +312,9 @@ public class TcpSocketServer(
         if (!_sessions.Remove(session.Socket)) return;
 
         registry.Remove(session.Id);
-        _limiter.Release(IpOf(session));   // chỉ chạy 1 lần nhờ _sessions.Remove ở trên
+        _limiter.Release(IpOf(session));            // chỉ chạy 1 lần nhờ _sessions.Remove ở trên
+        if (locks.ReleaseAll(session.Id))           // Task 21: client rớt thì nhả khóa
+            Post(MessageRouter.LocksMessage(locks.Snapshot()));
         session.Dispose();
         logger.LogInformation("Client #{Id} đã ngắt: {Reason} (còn {Count}).", session.Id, reason, registry.Count);
     }

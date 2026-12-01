@@ -27,4 +27,20 @@ public static class Protocol
     public const string TableStatus = "TABLE_STATUS"; // TABLE_STATUS|{TableChangedEvent}
     public const string Tables = "TABLES";          // TABLES|[TableDto]
     public const string Orders = "ORDERS";          // ORDERS|[OrderDto]
+
+
+    // =========================== split/merge table ====================================
+    // ---- Client -> Server ----
+    public const string MergeTables = "MERGE";    // MERGE|{requestId:N}|{MergeTablesRequest}
+    public const string SplitTable = "SPLIT";    // SPLIT|{requestId:N}|{SplitTableRequest}
+    public const string LockTables = "LOCK";     // LOCK|{requestId:N}|{TableLockRequest}
+    public const string UnlockTables = "UNLOCK";   // UNLOCK|{requestId:N}|{TableLockRequest}
+
+    // ---- Server -> Client ----
+    public const string Locks = "LOCKS";         // LOCKS|[TableLockDto]  (toàn bộ khóa hiện có)
+    public const string Refresh = "REFRESH";       // REFRESH  (bàn/order đã đổi, hãy SYNC lại)
+
+    public static readonly IReadOnlySet<string> ClientCommands =
+        new HashSet<string> { Auth, Ping, Sync, Order, Item, Table,
+                            MergeTables, SplitTable, LockTables, UnlockTables };
 }

@@ -162,6 +162,13 @@ internal sealed class RealtimeConnection : IDisposable
                     if (Guid.TryParseExact(body, "N", out var retryId) && _pending.TryGetValue(retryId, out var r))
                         r.TrySetResult((false, "Server đang lỗi, hãy thử lại."));
                     break;
+                case Protocol.Locks:
+                    TableLocksChanged?.Invoke(Read<List<TableLockDto>>(body));
+                    break;
+                case Protocol.Refresh:
+                    RefreshRequested?.Invoke();
+                    _ = RequestSyncAsync();      // nhận lại TABLES + ORDERS; màn hình Bếp cũng tự cập nhật
+                    break;
             }
         }
         catch (JsonException ex)
@@ -187,4 +194,31 @@ internal sealed class RealtimeConnection : IDisposable
         _socket.StateChanged -= OnStateChanged;
         _socket.MessageReceived -= OnMessageReceived;
     }
+
+
+    // =================================== split / merge table ==============================
+    public event Action<List<TableLockDto>>? TableLocksChanged;   // vẽ biểu tượng khóa (lọc theo ExpiresAt)
+    public event Action? RefreshRequested;                        // sơ đồ bàn vừa bị đổi
+
+    public Task<(bool Ok, string? Error)> LockTablesAsync(IEnumerable<int> tableIds, CancellationToken ct = default)
+        => RequestAsync(Protocol.LockTables, new TableLockRequest(tableIds.ToList()), ct);
+
+    public Task<(bool Ok, string? Error)> UnlockTablesAsync(IEnumerable<int> tableIds, CancellationToken ct = default)
+        => RequestAsync(Protocol.UnlockTables, new TableLockRequest(tableIds.ToList()), ct);
+
+    public async Task<(bool Ok, string? Error)> MergeTablesAsync(int sourceId, int targetId, CancellationToken ct = default)
+    {
+        var r = await RequestAsync(Protocol.MergeTables, new MergeTablesRequest(sourceId, targetId), ct);
+        if (!r.Ok) _ = RequestSyncAsync(CancellationToken.None);   // thua cuộc đua: tự làm mới sơ đồ
+        return r;
+    }
+
+    public async Task<(bool Ok, string? Error)> SplitTableAsync(int sourceId, int targetId, IEnumerable<int> detailIds, CancellationToken ct = default)
+    {
+        var r = await RequestAsync(Protocol.SplitTable, new SplitTableRequest(sourceId, targetId, detailIds.ToList()), ct);
+        if (!r.Ok) _ = RequestSyncAsync(CancellationToken.None);
+        return r;
+    }
+
+
 }

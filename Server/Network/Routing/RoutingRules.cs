@@ -45,7 +45,7 @@ public static class RoutingRules
 
     // ---- Đổi trạng thái bàn ----
     // hasUnpaidItems: bàn còn order chưa thanh toán (có món chưa hủy).
-    // Bàn còn nợ chỉ về Trống qua luồng thanh toán (Task 22), không đổi tay.
+    // Bàn còn nợ chỉ về Trống qua luồng thanh toán, không đổi manual.
     public static bool CanChangeTable(UserRole role, TableStatus from, TableStatus to, bool hasUnpaidItems)
     {
         if (role is not (UserRole.Waiter or UserRole.Cashier or UserRole.Admin or UserRole.Manager))
@@ -66,4 +66,8 @@ public static class RoutingRules
             _ => false
         };
     }
+
+    // Gộp / tách / khóa bàn: cùng nhóm quyền đổi trạng thái bàn
+    public static bool CanMergeSplit(UserRole r)
+        => r is UserRole.Waiter or UserRole.Cashier or UserRole.Admin or UserRole.Manager;
 }

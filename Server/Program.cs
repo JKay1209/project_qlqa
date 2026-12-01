@@ -1,9 +1,9 @@
 ﻿using Microsoft.Extensions.Options;
 using Server.Config;
-using Server.Network.Routing;
 using Server.Middleware;
 using Server.Models.Database;
 using Server.Network;
+using Server.Network.Routing;
 using Server.Repositories;
 using Server.Security;
 using Server.Services;
@@ -25,6 +25,8 @@ builder.Services.AddSingleton<PasswordHasher>();
 builder.Services.AddSingleton<JwtService>();
 builder.Services.AddScoped<EmployeeRepository>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<MenuRepository>();       // Task 15: thực đơn
+builder.Services.AddScoped<MenuService>();
 builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
 builder.Services.AddSingleton<EmailService>();
 builder.Services.AddMemoryCache();
@@ -38,10 +40,11 @@ builder.Services.Configure<SocketServerOptions>(builder.Configuration.GetSection
 builder.Services.AddSingleton<ClientRegistry>();
 
 // Định tuyến order / trạng thái bàn
-builder.Services.AddSingleton<BackendRouting, RestaurantBackend>();
+builder.Services.AddSingleton<IBackendRouting, RestaurantBackend>();
 builder.Services.AddSingleton(sp => new ProcessedOrderLog(Path.Combine(
     builder.Environment.ContentRootPath,
     sp.GetRequiredService<IOptions<SocketServerOptions>>().Value.ProcessedOrderLogPath)));
+builder.Services.AddSingleton<TableLockManager>();
 builder.Services.AddSingleton<MessageRouter>();
 builder.Services.AddSingleton<TcpSocketServer>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<TcpSocketServer>());
