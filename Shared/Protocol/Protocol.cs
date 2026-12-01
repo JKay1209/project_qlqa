@@ -28,6 +28,12 @@ public static class Protocol
     public const string Tables = "TABLES";          // TABLES|[TableDto]
     public const string Orders = "ORDERS";          // ORDERS|[OrderDto]
 
+    // ---- Tự tìm Server bằng UDP Broadcast (Task 14) ----
+    // Cả hai gói đều được mã hóa bằng PacketCodec.
+    public const int DiscoveryPort = 9001;
+    public const string Discover = "DISCOVER";          // Client -> broadcast: DISCOVER
+    public const string DiscoverOk = "DISCOVER_OK";     // Server -> Client:    DISCOVER_OK|{tcpPort}
+
     // Lệnh Server chấp nhận từ Client (Task 18: kiểm tra kiểu lệnh)
     public static readonly IReadOnlySet<string> ClientCommands =
         new HashSet<string> { Auth, Ping, Sync, Order, Item, Table };

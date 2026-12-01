@@ -49,6 +49,7 @@ builder.Services.AddSingleton(sp => new ProcessedOrderLog(Path.Combine(
 builder.Services.AddSingleton<MessageRouter>();
 builder.Services.AddSingleton<TcpSocketServer>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<TcpSocketServer>());
+builder.Services.AddHostedService<DiscoveryResponder>();
 
 var app = builder.Build();
 

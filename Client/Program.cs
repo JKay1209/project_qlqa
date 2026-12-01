@@ -12,7 +12,7 @@ namespace Client
 
             try
             {
-                SocketManager.Start();   // kết nối TCP tới Server, auto reconnect
+                SocketManager.StartAuto();   // tự tìm Server bằng UDP, rồi kết nối TCP + auto reconnect
             }
             catch (InvalidOperationException ex)
             {
