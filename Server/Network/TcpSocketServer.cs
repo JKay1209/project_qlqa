@@ -27,17 +27,8 @@ public class TcpSocketServer(
     IOptions<SocketServerOptions> options,
     ClientRegistry registry,
     MessageRouter router,
-<<<<<<< HEAD
-<<<<<<< HEAD
     PacketCodec codec,
     TableLockManager locks) : BackgroundService
-=======
-    PacketCodec codec) : BackgroundService
->>>>>>> master
-=======
-    PacketCodec codec,
-    TableLockManager locks) : BackgroundService
->>>>>>> b283a8ca7409211e8b0a1fbdf412adc71878d72b
 {
     private const int SelectTimeoutMicroseconds = 500_000;   // dự phòng, bình thường được đánh thức ngay
     private const int MaxDeliveriesPerLoop = 256;
