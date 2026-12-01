@@ -12,6 +12,17 @@ public class SocketServerOptions
     public int MaxClients { get; set; } = 100;              // tối đa client toàn Server
     public int MaxClientsPerIp { get; set; } = 10;          // tối đa kết nối trên mỗi IP
 
+
+    // ---- Mã hóa + kiểm tra gói (Task 13, 18) ----
+    public string AesKey { get; set; } = "";                // base64 của 32 byte, đặt trong User Secrets
+    public int MaxPacketViolations { get; set; } = 5;       // gói sai quá số lần này thì ngắt client
+
+
+    // ---- Chống spam (Task 26) ----
+    public int RateLimitBurst { get; set; } = 30;           // số gói tối đa gửi dồn trong một lúc
+    public double RateLimitPerSecond { get; set; } = 10;    // tốc độ nạp lại token mỗi giây
+    public int BanThreshold { get; set; } = 3;              // bị ngắt vì vi phạm ngần này lần thì ban IP
+    public int BanMinutes { get; set; } = 5;                // thời gian ban
     public int ReceiveBufferBytes { get; set; } = 4096;     // buffer đọc mỗi lần của vòng select
     public int MaxLineBytes { get; set; } = 262_144;        // 1 dòng lệnh dài hơn -> ngắt client
     public int MaxPendingSendBytes { get; set; } = 4_194_304;   // client nhận quá chậm -> ngắt

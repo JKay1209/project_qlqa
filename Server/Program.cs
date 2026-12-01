@@ -31,6 +31,7 @@ builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailO
 builder.Services.AddSingleton<EmailService>();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<TokenBlacklist>();
+builder.Services.AddSingleton<LoginThrottle>();
 
 // Chuẩn bị cho real-time
 builder.Services.AddSignalR();
@@ -38,6 +39,10 @@ builder.Services.AddSignalR();
 // Socket server TCP
 builder.Services.Configure<SocketServerOptions>(builder.Configuration.GetSection(SocketServerOptions.SectionName));
 builder.Services.AddSingleton<ClientRegistry>();
+
+builder.Services.AddSingleton(sp =>
+    Shared.Protocol.PacketCodec.FromBase64(
+        sp.GetRequiredService<IOptions<SocketServerOptions>>().Value.AesKey));
 
 // Định tuyến order / trạng thái bàn
 builder.Services.AddSingleton<IBackendRouting, RestaurantBackend>();
@@ -48,6 +53,7 @@ builder.Services.AddSingleton<TableLockManager>();
 builder.Services.AddSingleton<MessageRouter>();
 builder.Services.AddSingleton<TcpSocketServer>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<TcpSocketServer>());
+builder.Services.AddHostedService<DiscoveryResponder>();
 
 var app = builder.Build();
 

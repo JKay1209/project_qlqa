@@ -27,8 +27,12 @@ public class TcpSocketServer(
     IOptions<SocketServerOptions> options,
     ClientRegistry registry,
     MessageRouter router,
+<<<<<<< HEAD
     PacketCodec codec,
     TableLockManager locks) : BackgroundService
+=======
+    PacketCodec codec) : BackgroundService
+>>>>>>> master
 {
     private const int SelectTimeoutMicroseconds = 500_000;   // dự phòng, bình thường được đánh thức ngay
     private const int MaxDeliveriesPerLoop = 256;
@@ -41,6 +45,7 @@ public class TcpSocketServer(
         Channel.CreateBounded<(ClientSession, string)>(new BoundedChannelOptions(1000) { SingleReader = true });
 
     private ConnectionLimiter _limiter = null!;             // tạo sau khi cấu hình đã được kiểm tra
+    private readonly IpBanList _bans = new();               // Task 26, chỉ luồng select dùng
     private long _rejected;
     private long _lastRejectLogTicks;
     private long _nextSweepTicks;                           // lần quét zombie kế tiếp (Environment.TickCount64)
@@ -200,6 +205,12 @@ public class TcpSocketServer(
             }
 
             var session = new ClientSession(registry.NextId(), client, Wake);
+            if (_bans.IsBanned(IpOf(session), out var left))
+            {
+                Reject(session, $"IP đang bị chặn tạm thời, thử lại sau {Math.Ceiling(left.TotalMinutes)} phút.");
+                continue;
+            }
+
             if (!_limiter.TryAcquire(IpOf(session), out string? reason))
             {
                 Reject(session, reason!);
@@ -226,8 +237,8 @@ public class TcpSocketServer(
                 session.RemoteEndPoint, reason, total);
         }
 
-        string line = $"{Protocol.Error}|{JsonSerializer.Serialize(new ErrorResponse(reason), JsonDefaults.Options)}\n";
-        session.Socket.Send(Encoding.UTF8.GetBytes(line), SocketFlags.None, out _);
+        string plain = $"{Protocol.Error}|{JsonSerializer.Serialize(new ErrorResponse(reason), JsonDefaults.Options)}";
+        session.Socket.Send(Encoding.UTF8.GetBytes(codec.Encode(plain) + "\n"), SocketFlags.None, out _);
         session.Dispose();
     }
 
@@ -248,8 +259,23 @@ public class TcpSocketServer(
                 return;
             }
 
-            foreach (var line in lines)
+            foreach (var raw in lines)
             {
+                // Task 26: Token Bucket, kiểm tra trước khi tốn công giải mã
+                if (!session.TryConsumeToken(_opt.RateLimitBurst, _opt.RateLimitPerSecond))
+                {
+                    if (RegisterViolation(session, "gửi quá nhanh (vượt giới hạn tốc độ)")) return;
+                    continue;
+                }
+
+                // Task 13 + 18: giải mã, kiểm tra magic và kiểu lệnh trước khi cho vào hệ thống
+                if (!codec.TryDecode(raw, out string line, out string? why)
+                    || !Protocol.ClientCommands.Contains(line.Split(Protocol.Separator, 2)[0]))
+                {
+                    if (RegisterViolation(session, why ?? "lệnh không hợp lệ")) return;
+                    continue;
+                }
+
                 if (line == Protocol.Ping)
                     Send(session, Protocol.Pong);        // heartbeat: trả ngay, không cần qua worker
                 else if (!_work.Writer.TryWrite((session, line)))
@@ -280,7 +306,7 @@ public class TcpSocketServer(
     private void Send(ClientSession session, string line)
         => Guard(session, () =>
         {
-            if (!session.Enqueue(Encoding.UTF8.GetBytes(line + "\n"), _opt.MaxPendingSendBytes))
+            if (!session.Enqueue(Encoding.UTF8.GetBytes(codec.Encode(line) + "\n"), _opt.MaxPendingSendBytes))
             {
                 Close(session, "client nhận quá chậm");
                 return;
@@ -289,6 +315,24 @@ public class TcpSocketServer(
         });
 
     // Cô lập lỗi: 1 client lỗi không được làm sập vòng select
+    // Trả true nếu đã ngắt client vì gửi sai quá nhiều
+    private bool RegisterViolation(ClientSession session, string reason)
+    {
+        session.Violations++;
+        logger.LogWarning("Client #{Id} gửi gói sai ({Reason}) {N}/{Max}",
+            session.Id, reason, session.Violations, _opt.MaxPacketViolations);
+
+        if (session.Violations < _opt.MaxPacketViolations) return false;
+
+        Close(session, "gửi quá nhiều gói sai định dạng");
+
+        // Task 26: ngắt nhiều lần thì chặn luôn IP trong một thời gian
+        if (_bans.AddStrike(IpOf(session), _opt.BanThreshold, TimeSpan.FromMinutes(_opt.BanMinutes)))
+            logger.LogWarning("Đã chặn IP {Ip} trong {Minutes} phút vì vi phạm nhiều lần.",
+                IpOf(session), _opt.BanMinutes);
+
+        return true;
+    }
     private void Guard(ClientSession session, Action action)
     {
         if (!_sessions.ContainsKey(session.Socket)) return;

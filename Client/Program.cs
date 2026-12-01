@@ -10,7 +10,15 @@ namespace Client
         {
             ApplicationConfiguration.Initialize();
 
-            SocketManager.Start();   // kết nối TCP tới Server, auto reconnect
+            try
+            {
+                SocketManager.StartAuto();   // tự tìm Server bằng UDP, rồi kết nối TCP + auto reconnect
+            }
+            catch (InvalidOperationException ex)
+            {
+                MessageBox.Show(ex.Message, "Thiếu cấu hình", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
             try
             {
                 Application.Run(new main());

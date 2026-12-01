@@ -29,6 +29,13 @@ public static class Protocol
     public const string Orders = "ORDERS";          // ORDERS|[OrderDto]
 
 
+    // ---- Tự tìm Server bằng UDP Broadcast (Task 14) ----
+    // Cả hai gói đều được mã hóa bằng PacketCodec.
+    public const int DiscoveryPort = 9001;
+    public const string Discover = "DISCOVER";          // Client -> broadcast: DISCOVER
+    public const string DiscoverOk = "DISCOVER_OK";     // Server -> Client:    DISCOVER_OK|{tcpPort}
+
+
     // =========================== split/merge table ====================================
     // ---- Client -> Server ----
     public const string MergeTables = "MERGE";    // MERGE|{requestId:N}|{MergeTablesRequest}
@@ -40,6 +47,8 @@ public static class Protocol
     public const string Locks = "LOCKS";         // LOCKS|[TableLockDto]  (toàn bộ khóa hiện có)
     public const string Refresh = "REFRESH";       // REFRESH  (bàn/order đã đổi, hãy SYNC lại)
 
+
+    // Lệnh Server chấp nhận từ Client
     public static readonly IReadOnlySet<string> ClientCommands =
         new HashSet<string> { Auth, Ping, Sync, Order, Item, Table,
                             MergeTables, SplitTable, LockTables, UnlockTables };

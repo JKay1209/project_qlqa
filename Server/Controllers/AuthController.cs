@@ -17,7 +17,10 @@ public class AuthController(AuthService auth) : ControllerBase
     // POST /api/auth/login
     [AllowAnonymous]
     [HttpPost("login")]
-    public async Task<ActionResult<LoginResponse>> Login([FromBody] LoginRequest request, CancellationToken ct)
+    public async Task<ActionResult<LoginResponse>> Login(
+    [FromBody] LoginRequest request,
+    [FromServices] LoginThrottle throttle,
+    CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrEmpty(request.Password))
             return BadRequest(new ErrorResponse("Vui lòng nhập tài khoản và mật khẩu."));
@@ -25,10 +28,21 @@ public class AuthController(AuthService auth) : ControllerBase
         if (request.Username.Length > 50 || request.Password.Length > 128)
             return BadRequest(new ErrorResponse("Dữ liệu không hợp lệ."));
 
+        // Task 26: đang bị khóa thì từ chối luôn, không kiểm tra mật khẩu
+        string key = LoginThrottle.Key(HttpContext.Connection.RemoteIpAddress?.ToString(), request.Username);
+        if (throttle.IsLocked(key, out var left))
+            return StatusCode(StatusCodes.Status429TooManyRequests,
+                new ErrorResponse($"Đăng nhập sai quá nhiều lần. Thử lại sau {Math.Ceiling(left.TotalMinutes)} phút."));
+
         var result = await auth.LoginAsync(request, ct);
-        return result is null
-            ? Unauthorized(new ErrorResponse("Sai tài khoản hoặc mật khẩu."))
-            : Ok(result);
+        if (result is null)
+        {
+            throttle.RecordFailure(key);
+            return Unauthorized(new ErrorResponse("Sai tài khoản hoặc mật khẩu."));
+        }
+
+        throttle.RecordSuccess(key);
+        return Ok(result);
     }
 
     // GET /api/auth/me
