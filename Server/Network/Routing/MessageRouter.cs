@@ -2,6 +2,7 @@
 using Shared.DTOs.Auth;
 using Shared.DTOs.Order;
 using Shared.DTOs.Table;
+using Shared.DTOs.Payment;
 using Shared.Protocol;
 using Shared.Serialization;
 
@@ -207,9 +208,11 @@ public sealed class MessageRouter(
     public static Outbound LocksMessage(List<TableLockDto> all)
     => new(Message(Protocol.Locks, all), Audience: RoutingRules.ReceivesTableStatus);
 
-    private static Outbound RefreshMessage()
+    public static Outbound RefreshMessage()
         => new(Protocol.Refresh, Audience: RoutingRules.ReceivesTableStatus);
 
+    public static Outbound PaymentDoneMessage(PaymentCompletedEvent e)
+    => new(Message(Protocol.PaymentDone, e), Audience: RoutingRules.ReceivesPaymentDone);
     private async Task MergeAsync(ClientSession session, SessionUser user, Guid id, string json,
         Action<Outbound> emit, Action<string> reply, CancellationToken ct)
     {

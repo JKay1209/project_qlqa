@@ -20,6 +20,9 @@ public static class RoutingRules
     public static bool ReceivesItemStatus(UserRole r) => IsStaff(r);
     public static bool ReceivesTableStatus(UserRole r) => IsStaff(r);
 
+    public static bool ReceivesPaymentDone(UserRole r)
+    => r is UserRole.Admin or UserRole.Manager or UserRole.Cashier or UserRole.Waiter;
+
     // ---- Đổi trạng thái món ----
     public static bool CanChangeItem(UserRole role, ItemStatus from, ItemStatus to)
     {

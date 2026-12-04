@@ -48,6 +48,7 @@ public static class Protocol
     public const string Locks = "LOCKS";         // LOCKS|[TableLockDto]  (toàn bộ khóa hiện có)
     public const string Refresh = "REFRESH";       // REFRESH  (bàn/order đã đổi, hãy SYNC lại)
 
+    public const string PaymentDone = "PAYMENT_DONE";   // PAYMENT_DONE|{PaymentCompletedEvent}
 
     // Lệnh Server chấp nhận từ Client
     public static readonly IReadOnlySet<string> ClientCommands =

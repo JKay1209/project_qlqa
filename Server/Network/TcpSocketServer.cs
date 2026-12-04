@@ -9,6 +9,7 @@ using Server.Config;
 using Server.Network.Routing;
 using Shared.DTOs.Auth;
 using Shared.DTOs.Table;
+using Shared.DTOs.Payment;
 using Shared.Protocol;
 using Shared.Serialization;
 
@@ -51,6 +52,11 @@ public class TcpSocketServer(
     // Cho các phần khác của Server (VD thanh toán - Task 22) báo đổi trạng thái bàn. Gọi từ mọi luồng.
     public void PublishTableStatus(TableChangedEvent e) => Post(MessageRouter.TableStatusMessage(e));
 
+    // Báo mọi máy nhân viên tự SYNC lại bàn + order
+    public void PublishRefresh() => Post(MessageRouter.RefreshMessage());
+
+    public void PublishPaymentCompleted(PaymentCompletedEvent e) => Post(MessageRouter.PaymentDoneMessage(e));
+    
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         _opt.Validate();
