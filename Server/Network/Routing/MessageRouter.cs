@@ -2,6 +2,7 @@
 using Shared.DTOs.Auth;
 using Shared.DTOs.Order;
 using Shared.DTOs.Table;
+using Shared.DTOs.Payment;
 using Shared.Protocol;
 using Shared.Serialization;
 
@@ -9,7 +10,9 @@ namespace Server.Network.Routing;
 
 // Định tuyến: 1 dòng từ Client -> kiểm tra quyền -> nghiệp vụ -> danh sách dòng cần gửi đi.
 // Được gọi TUẦN TỰ bởi một worker duy nhất, nên hai yêu cầu không bao giờ sửa dữ liệu chồng nhau.
-public sealed class MessageRouter(BackendRouting backend, ProcessedOrderLog processed, ILogger<MessageRouter> logger)
+public sealed class MessageRouter(
+    IBackendRouting backend, ProcessedOrderLog processed,
+    TableLockManager locks, ILogger<MessageRouter> logger)
 {
     public async Task RouteAsync(ClientSession session, string line, Action<Outbound> emit, CancellationToken ct)
     {
@@ -46,7 +49,9 @@ public sealed class MessageRouter(BackendRouting backend, ProcessedOrderLog proc
             return;
         }
 
-        if (command is not (Protocol.Order or Protocol.Item or Protocol.Table) || !hasId)
+        if (command is not (Protocol.Order or Protocol.Item or Protocol.Table
+                or Protocol.MergeTables or Protocol.SplitTable
+                or Protocol.LockTables or Protocol.UnlockTables) || !hasId)
         {
             Reply(Failure(Protocol.Error, "Lệnh không hợp lệ."));
             return;
@@ -59,6 +64,10 @@ public sealed class MessageRouter(BackendRouting backend, ProcessedOrderLog proc
                 case Protocol.Order: await OrderAsync(user, id, parts[2], emit, Reply, ct); break;
                 case Protocol.Item: await ItemAsync(user, id, parts[2], emit, Reply, ct); break;
                 case Protocol.Table: await TableAsync(user, id, parts[2], emit, Reply, ct); break;
+                case Protocol.MergeTables: await MergeAsync(session, user, id, parts[2], emit, Reply, ct); break;
+                case Protocol.SplitTable: await SplitAsync(session, user, id, parts[2], emit, Reply, ct); break;
+                case Protocol.LockTables: LockTablesCmd(session, user, id, parts[2], emit, Reply); break;
+                case Protocol.UnlockTables: UnlockTablesCmd(session, user, id, parts[2], emit, Reply); break;
             }
         }
         catch (RouteRejectedException ex)
@@ -114,6 +123,8 @@ public sealed class MessageRouter(BackendRouting backend, ProcessedOrderLog proc
             var s = await backend.GetSnapshotAsync(ct);
             reply(Message(Protocol.Tables, s.Tables));
             reply(Message(Protocol.Orders, s.Orders));
+            reply(Message(Protocol.Orders, s.Orders));
+            reply(Message(Protocol.Locks, locks.Snapshot()));   // Task 21: client mới vào thấy ngay bàn đang khóa
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
@@ -192,4 +203,102 @@ public sealed class MessageRouter(BackendRouting backend, ProcessedOrderLog proc
 
     private static string Nak(Guid id, string message)
         => $"{Protocol.Nak}|{id:N}|{JsonSerializer.Serialize(new ErrorResponse(message), JsonDefaults.Options)}";
+
+
+    public static Outbound LocksMessage(List<TableLockDto> all)
+    => new(Message(Protocol.Locks, all), Audience: RoutingRules.ReceivesTableStatus);
+
+    public static Outbound RefreshMessage()
+        => new(Protocol.Refresh, Audience: RoutingRules.ReceivesTableStatus);
+
+    public static Outbound PaymentDoneMessage(PaymentCompletedEvent e)
+    => new(Message(Protocol.PaymentDone, e), Audience: RoutingRules.ReceivesPaymentDone);
+    private async Task MergeAsync(ClientSession session, SessionUser user, Guid id, string json,
+        Action<Outbound> emit, Action<string> reply, CancellationToken ct)
+    {
+        if (!RoutingRules.CanMergeSplit(user.Role))
+            throw new RouteRejectedException("Bạn không có quyền gộp/tách bàn.");
+
+        var request = Read<MergeTablesRequest>(json);
+        if (request.SourceTableId == request.TargetTableId)
+            throw new RouteRejectedException("Phải chọn hai bàn khác nhau.");
+
+        var result = await RunLockedAsync(session, user,
+            [request.SourceTableId, request.TargetTableId], emit,
+            () => backend.MergeTablesAsync(user, request, ct));
+
+        PublishTableOp(id, result, emit, reply);
+    }
+
+    private async Task SplitAsync(ClientSession session, SessionUser user, Guid id, string json,
+        Action<Outbound> emit, Action<string> reply, CancellationToken ct)
+    {
+        if (!RoutingRules.CanMergeSplit(user.Role))
+            throw new RouteRejectedException("Bạn không có quyền gộp/tách bàn.");
+
+        var request = Read<SplitTableRequest>(json);
+        if (request.SourceTableId == request.TargetTableId)
+            throw new RouteRejectedException("Phải chọn hai bàn khác nhau.");
+
+        var result = await RunLockedAsync(session, user,
+            [request.SourceTableId, request.TargetTableId], emit,
+            () => backend.SplitTableAsync(user, request, ct));
+
+        PublishTableOp(id, result, emit, reply);
+    }
+
+    // Giữ khóa suốt thời gian xử lý rồi nhả (kể cả khi lỗi).
+    // Nếu bàn đã được LOCK từ dialog thì khi xong phải báo cho mọi máy biết khóa đã mở.
+    private async Task<T> RunLockedAsync<T>(ClientSession session, SessionUser user, int[] tableIds,
+        Action<Outbound> emit, Func<Task<T>> work)
+    {
+        bool wasHeld = locks.HoldsAll(tableIds, session.Id);
+
+        if (!locks.TryAcquire(tableIds, session.Id, user.UserId, out _))
+            throw new RouteRejectedException("Bàn đang được nhân viên khác thao tác. Sơ đồ bàn sẽ được làm mới.");
+
+        try
+        {
+            return await work();
+        }
+        finally
+        {
+            locks.Release(tableIds, session.Id);
+            if (wasHeld) emit(LocksMessage(locks.Snapshot()));
+        }
+    }
+
+    private void PublishTableOp(Guid id, TableOpResult result, Action<Outbound> emit, Action<string> reply)
+    {
+        reply($"{Protocol.Ack}|{id:N}");
+        foreach (var change in result.TableChanges) emit(TableStatusMessage(change));
+        emit(RefreshMessage());   // mọi máy tự SYNC lại bàn + order
+    }
+
+    private void LockTablesCmd(ClientSession session, SessionUser user, Guid id, string json,
+        Action<Outbound> emit, Action<string> reply)
+    {
+        if (!RoutingRules.CanMergeSplit(user.Role))
+            throw new RouteRejectedException("Bạn không có quyền khóa bàn.");
+
+        var ids = Read<TableLockRequest>(json).TableIds;
+        if (ids is not { Count: > 0 and <= 10 })
+            throw new RouteRejectedException("Số bàn cần khóa phải từ 1 đến 10.");
+
+        if (!locks.TryAcquire(ids, session.Id, user.UserId, out int busy))
+            throw new RouteRejectedException($"Bàn #{busy} đang được nhân viên khác thao tác.");
+
+        reply($"{Protocol.Ack}|{id:N}");
+        emit(LocksMessage(locks.Snapshot()));
+    }
+
+    private void UnlockTablesCmd(ClientSession session, SessionUser user, Guid id, string json,
+        Action<Outbound> emit, Action<string> reply)
+    {
+        var ids = Read<TableLockRequest>(json).TableIds ?? [];
+        if (locks.Release(ids, session.Id))
+            emit(LocksMessage(locks.Snapshot()));
+        reply($"{Protocol.Ack}|{id:N}");
+    }
+
 }

@@ -9,6 +9,7 @@ using Server.Config;
 using Server.Network.Routing;
 using Shared.DTOs.Auth;
 using Shared.DTOs.Table;
+using Shared.DTOs.Payment;
 using Shared.Protocol;
 using Shared.Serialization;
 
@@ -27,7 +28,8 @@ public class TcpSocketServer(
     IOptions<SocketServerOptions> options,
     ClientRegistry registry,
     MessageRouter router,
-    PacketCodec codec) : BackgroundService
+    PacketCodec codec,
+    TableLockManager locks) : BackgroundService
 {
     private const int SelectTimeoutMicroseconds = 500_000;   // dự phòng, bình thường được đánh thức ngay
     private const int MaxDeliveriesPerLoop = 256;
@@ -50,6 +52,11 @@ public class TcpSocketServer(
     // Cho các phần khác của Server (VD thanh toán - Task 22) báo đổi trạng thái bàn. Gọi từ mọi luồng.
     public void PublishTableStatus(TableChangedEvent e) => Post(MessageRouter.TableStatusMessage(e));
 
+    // Báo mọi máy nhân viên tự SYNC lại bàn + order
+    public void PublishRefresh() => Post(MessageRouter.RefreshMessage());
+
+    public void PublishPaymentCompleted(PaymentCompletedEvent e) => Post(MessageRouter.PaymentDoneMessage(e));
+    
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         _opt.Validate();
@@ -351,7 +358,9 @@ public class TcpSocketServer(
         if (!_sessions.Remove(session.Socket)) return;
 
         registry.Remove(session.Id);
-        _limiter.Release(IpOf(session));   // chỉ chạy 1 lần nhờ _sessions.Remove ở trên
+        _limiter.Release(IpOf(session));            // chỉ chạy 1 lần nhờ _sessions.Remove ở trên
+        if (locks.ReleaseAll(session.Id))           // Task 21: client rớt thì nhả khóa
+            Post(MessageRouter.LocksMessage(locks.Snapshot()));
         session.Dispose();
         logger.LogInformation("Client #{Id} đã ngắt: {Reason} (còn {Count}).", session.Id, reason, registry.Count);
     }

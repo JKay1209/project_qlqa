@@ -21,7 +21,7 @@ namespace Server.Services;
 public sealed class RestaurantBackend(
     IServiceScopeFactory scopes,
     IOptions<JwtOptions> jwtOptions,
-    TokenBlacklist blacklist) : BackendRouting
+    TokenBlacklist blacklist) : IBackendRouting
 {
     private readonly JsonWebTokenHandler _jwt = new();
 
@@ -163,6 +163,117 @@ public sealed class RestaurantBackend(
         await db.SaveChangesAsync(ct);
         return new TableChangedEvent(table.TableId, table.Status);
     }
+
+    // Gộp: chuyển mọi dòng món của bàn nguồn sang order của bàn đích, bàn nguồn về Trống.
+    public async Task<TableOpResult> MergeTablesAsync(SessionUser user, MergeTablesRequest req, CancellationToken ct)
+    {
+        using var scope = scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<RestaurantDbContext>();
+
+        var (source, target) = await LoadTablePairAsync(db, req.SourceTableId, req.TargetTableId, ct);
+
+        if (source.Status != TableStatus.Occupied)
+            throw new RouteRejectedException("Bàn nguồn không còn ở trạng thái đang dùng (có thể đã được xử lý).");
+        if (target.Status is not (TableStatus.Occupied or TableStatus.Free))
+            throw new RouteRejectedException("Bàn đích không thể nhận gộp.");
+
+        var sourceOrder = await OpenOrderAsync(db, source.TableId, ct)
+            ?? throw new RouteRejectedException("Bàn nguồn không có order để gộp.");
+        var targetOrder = await OpenOrderAsync(db, target.TableId, ct);
+
+        var changes = new List<TableChangedEvent>();
+
+        if (targetOrder is null)
+        {
+            sourceOrder.TableId = target.TableId;            // bàn đích trống: dời nguyên order sang
+            target.Status = TableStatus.Occupied;
+            changes.Add(new TableChangedEvent(target.TableId, target.Status));
+        }
+        else
+        {
+            foreach (var d in sourceOrder.OrderDetails.ToList())
+                targetOrder.OrderDetails.Add(d);             // EF tự đổi OrderId
+
+            if (targetOrder.OrderDetails.Any(d => d.Status is ItemStatus.Pending or ItemStatus.Cooking or ItemStatus.Ready))
+                targetOrder.Status = OrderStatus.SentToKitchen;
+
+            sourceOrder.Status = OrderStatus.Cancelled;      // order rỗng, không tính tiền hai lần
+            sourceOrder.Note = $"Đã gộp vào order #{targetOrder.OrderId}";
+        }
+
+        source.Status = TableStatus.Free;
+        changes.Add(new TableChangedEvent(source.TableId, source.Status));
+
+        await db.SaveChangesAsync(ct);                        // 1 lần lưu = 1 transaction
+        return new TableOpResult(changes);
+    }
+
+    // Tách: chuyển các dòng món được chọn sang một order MỚI ở bàn đích (đang trống).
+    public async Task<TableOpResult> SplitTableAsync(SessionUser user, SplitTableRequest req, CancellationToken ct)
+    {
+        if (req.DetailIds is not { Count: > 0 and <= 100 })
+            throw new RouteRejectedException("Chưa chọn món để tách.");
+
+        using var scope = scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<RestaurantDbContext>();
+
+        var (source, target) = await LoadTablePairAsync(db, req.SourceTableId, req.TargetTableId, ct);
+
+        if (source.Status != TableStatus.Occupied)
+            throw new RouteRejectedException("Bàn nguồn không còn ở trạng thái đang dùng.");
+        if (target.Status != TableStatus.Free || await OpenOrderAsync(db, target.TableId, ct) is not null)
+            throw new RouteRejectedException("Bàn đích phải đang trống.");
+
+        var order = await OpenOrderAsync(db, source.TableId, ct)
+            ?? throw new RouteRejectedException("Bàn nguồn không có order để tách.");
+
+        var ids = req.DetailIds.Distinct().ToHashSet();
+        var moving = order.OrderDetails.Where(d => ids.Contains(d.OrderDetailId)).ToList();
+        if (moving.Count != ids.Count)
+            throw new RouteRejectedException("Có món không thuộc bàn nguồn.");
+        if (moving.Any(d => d.Status == ItemStatus.Cancelled))
+            throw new RouteRejectedException("Không thể tách món đã hủy.");
+
+        var newOrder = new Order { TableId = target.TableId, UserId = user.UserId, Status = OrderStatus.SentToKitchen };
+        foreach (var d in moving) newOrder.OrderDetails.Add(d);
+        db.Orders.Add(newOrder);
+
+        target.Status = TableStatus.Occupied;
+        var changes = new List<TableChangedEvent> { new(target.TableId, target.Status) };
+
+        // Tính trực tiếp, không phụ thuộc thời điểm EF cập nhật collection
+        bool sourceEmpty = !order.OrderDetails
+            .Where(d => !ids.Contains(d.OrderDetailId))
+            .Any(d => d.Status != ItemStatus.Cancelled);
+        if (sourceEmpty)
+        {
+            order.Status = OrderStatus.Cancelled;
+            order.Note = "Đã tách hết sang bàn khác";
+            source.Status = TableStatus.Free;
+            changes.Add(new TableChangedEvent(source.TableId, source.Status));
+        }
+
+        await db.SaveChangesAsync(ct);
+        return new TableOpResult(changes);
+    }
+
+    // ---- helper ----
+    private static async Task<(Table Source, Table Target)> LoadTablePairAsync(
+        RestaurantDbContext db, int sourceId, int targetId, CancellationToken ct)
+    {
+        var tables = await db.Tables.Where(t => t.TableId == sourceId || t.TableId == targetId).ToListAsync(ct);
+        var source = tables.FirstOrDefault(t => t.TableId == sourceId)
+            ?? throw new RouteRejectedException("Bàn nguồn không tồn tại.");
+        var target = tables.FirstOrDefault(t => t.TableId == targetId)
+            ?? throw new RouteRejectedException("Bàn đích không tồn tại.");
+        return (source, target);
+    }
+
+    private static Task<Order?> OpenOrderAsync(RestaurantDbContext db, int tableId, CancellationToken ct)
+        => db.Orders.Include(o => o.OrderDetails)
+            .FirstOrDefaultAsync(o => o.TableId == tableId
+                && o.Status != OrderStatus.Paid && o.Status != OrderStatus.Cancelled, ct);
+
 
     // ============================ Snapshot ============================
     public async Task<Snapshot> GetSnapshotAsync(CancellationToken ct)

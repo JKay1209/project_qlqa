@@ -28,13 +28,30 @@ public static class Protocol
     public const string Tables = "TABLES";          // TABLES|[TableDto]
     public const string Orders = "ORDERS";          // ORDERS|[OrderDto]
 
+
+
     // ---- Tự tìm Server bằng UDP Broadcast (Task 14) ----
     // Cả hai gói đều được mã hóa bằng PacketCodec.
     public const int DiscoveryPort = 9001;
     public const string Discover = "DISCOVER";          // Client -> broadcast: DISCOVER
     public const string DiscoverOk = "DISCOVER_OK";     // Server -> Client:    DISCOVER_OK|{tcpPort}
 
-    // Lệnh Server chấp nhận từ Client (Task 18: kiểm tra kiểu lệnh)
+
+    // =========================== split/merge table (task21) ====================================
+    // ---- Client -> Server ----
+    public const string MergeTables = "MERGE";    // MERGE|{requestId:N}|{MergeTablesRequest}
+    public const string SplitTable = "SPLIT";    // SPLIT|{requestId:N}|{SplitTableRequest}
+    public const string LockTables = "LOCK";     // LOCK|{requestId:N}|{TableLockRequest}
+    public const string UnlockTables = "UNLOCK";   // UNLOCK|{requestId:N}|{TableLockRequest}
+
+    // ---- Server -> Client ----
+    public const string Locks = "LOCKS";         // LOCKS|[TableLockDto]  (toàn bộ khóa hiện có)
+    public const string Refresh = "REFRESH";       // REFRESH  (bàn/order đã đổi, hãy SYNC lại)
+
+    public const string PaymentDone = "PAYMENT_DONE";   // PAYMENT_DONE|{PaymentCompletedEvent}
+
+    // Lệnh Server chấp nhận từ Client
     public static readonly IReadOnlySet<string> ClientCommands =
-        new HashSet<string> { Auth, Ping, Sync, Order, Item, Table };
+        new HashSet<string> { Auth, Ping, Sync, Order, Item, Table,
+                            MergeTables, SplitTable, LockTables, UnlockTables };
 }
