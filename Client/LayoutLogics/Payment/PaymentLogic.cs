@@ -1,4 +1,4 @@
-﻿using Client.Network;
+﻿using Client.Network.Http;
 using Client.Services;
 using Shared.DTOs.Payment;
 using Shared.Enums;

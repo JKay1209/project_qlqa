@@ -1,4 +1,5 @@
-using Client.Network;
+using Client.Network.Socket;
+using Client.Network.Sockets;
 using Client.Security;
 using Shared.DTOs.Order;
 using Shared.DTOs.Table;

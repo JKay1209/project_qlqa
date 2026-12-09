@@ -1,5 +1,4 @@
-﻿using Client.LayoutLogics;
-using Client.Security;
+﻿using Client.Security;
 using Client.Services;
 using project_qlqa;
 using Shared.Enums;
@@ -11,6 +10,7 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
+using Client.LayoutLogics.Auth;
 
 
 

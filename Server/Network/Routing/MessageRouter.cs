@@ -1,10 +1,12 @@
 ﻿using System.Text.Json;
-using Shared.DTOs.Auth;
 using Shared.DTOs.Order;
 using Shared.DTOs.Table;
 using Shared.DTOs.Payment;
+using Shared.DTOs.Common;
 using Shared.Protocol;
 using Shared.Serialization;
+using Server.Network.Tcp;
+using Server.Network.Menu;
 
 namespace Server.Network.Routing;
 
@@ -12,7 +14,7 @@ namespace Server.Network.Routing;
 // Được gọi TUẦN TỰ bởi một worker duy nhất, nên hai yêu cầu không bao giờ sửa dữ liệu chồng nhau.
 public sealed class MessageRouter(
     IBackendRouting backend, ProcessedOrderLog processed,
-    TableLockManager locks, ILogger<MessageRouter> logger)
+    TableLockManager locks, MenuCommandHandler menuHandler, ILogger<MessageRouter> logger)
 {
     public async Task RouteAsync(ClientSession session, string line, Action<Outbound> emit, CancellationToken ct)
     {

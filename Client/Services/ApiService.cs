@@ -1,6 +1,7 @@
-﻿using Client.Network;
+﻿using Client.Network.Http;
 using Client.Security;
 using Shared.DTOs.Auth;
+using Shared.DTOs.Common;
 using Shared.Serialization;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -87,7 +88,7 @@ namespace Client.Services
             catch (JsonException) { }
             return $"Lỗi HTTP {status}";
         }
- 
+
         protected async Task PostAsync(string url, object data)
         {
             string json =
@@ -111,6 +112,33 @@ namespace Client.Services
 
                 throw new Exception(error);
             }
+        }
+
+        // Mở response dạng stream (không đọc hết body). Caller phải Dispose response.
+        protected async Task<HttpResponseMessage> OpenStreamAsync(string url, CancellationToken ct = default)
+        {
+            try
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Get, url);
+
+                string? token = TokenManager.GetToken();
+                if (!string.IsNullOrEmpty(token))
+                    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+                // ResponseHeadersRead: trả về ngay khi có header, body đọc dần
+                var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    string body = await response.Content.ReadAsStringAsync(ct);
+                    var status = response.StatusCode;
+                    response.Dispose();
+                    throw new ApiException(status, ReadError(body, (int)status));
+                }
+                return response;
+            }
+            catch (HttpRequestException ex) { throw new ApiConnectionException(ex); }
+            catch (TaskCanceledException) when (!ct.IsCancellationRequested) { throw new ApiTimeoutException(); }
         }
     }
 }

@@ -2,9 +2,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Server.Security;
-using Server.Services;
+using Server.Services.Auth;
 using Shared.DTOs.Auth;
 using Shared.Enums;
+using Shared.DTOs.Common;
 using System.Security.Claims;
 
 namespace Server.Controllers;

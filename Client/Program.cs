@@ -1,4 +1,4 @@
-using Client.Network;
+using Client.Network.Socket;
 using project_qlqa;
 
 namespace Client
