@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Server.Services.Payment;
-using Shared.DTOs.Auth;
+using Shared.DTOs.Common;
 using Shared.DTOs.Payment;
 using Shared.Enums;
 

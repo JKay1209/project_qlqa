@@ -1,4 +1,4 @@
-﻿using Client.LayoutLogics;
+﻿using Client.LayoutLogics.Auth;
 using Client.Security;
 using project_qlqa;
 using Shared.Enums;

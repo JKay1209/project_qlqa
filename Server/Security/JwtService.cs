@@ -3,7 +3,7 @@ using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using Server.Config;
+using Server.Config.Options;
 using Server.Models.Entities;
 
 namespace Server.Security;

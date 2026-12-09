@@ -1,6 +1,7 @@
-﻿using Client.Network;
+﻿using Client.Network.Http;
 using Client.Security;
 using Shared.DTOs.Auth;
+using Shared.DTOs.Common;
 using Shared.Serialization;
 using System.Net.Http;
 using System.Net.Http.Headers;

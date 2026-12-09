@@ -1,4 +1,4 @@
-﻿using Client.Network;
+﻿using Client.Network.Http;
 using Client.Services;
 using System.Net;
 

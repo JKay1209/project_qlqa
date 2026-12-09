@@ -1,10 +1,12 @@
 ﻿using System.Text.Json;
-using Shared.DTOs.Auth;
 using Shared.DTOs.Order;
 using Shared.DTOs.Table;
 using Shared.DTOs.Payment;
+using Shared.DTOs.Common;
 using Shared.Protocol;
 using Shared.Serialization;
+using Server.Network.Tcp;
+using Server.Network.Menu;
 
 namespace Server.Network.Routing;
 

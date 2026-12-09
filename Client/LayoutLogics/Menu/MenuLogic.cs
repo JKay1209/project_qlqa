@@ -1,4 +1,5 @@
-﻿using Client.Network;
+﻿using Client.Network.Socket;
+using Client.Network.Sockets;
 using Client.Security;
 using Shared.Constants;
 using Shared.DTOs.Menu;

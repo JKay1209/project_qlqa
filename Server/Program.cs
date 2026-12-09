@@ -1,12 +1,17 @@
 ﻿using Microsoft.Extensions.Options;
-using Server.Config;
+using Server.Config.Extensions;
+using Server.Config.Options;
 using Server.Middleware;
 using Server.Models.Database;
 using Server.Network;
+using Server.Network.Discovery;
 using Server.Network.Routing;
+using Server.Network.Tcp;
 using Server.Repositories;
 using Server.Security;
-using Server.Services;
+using Server.Services.Auth;
+using Server.Services.Menu;
+using Server.Services.Restaurant;
 using System.Text.Json.Serialization;
 
 

@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
-using Server.Services;
-using Shared.DTOs.Auth;
+using Server.Services.Menu;
+using Shared.DTOs.Common;
 using Shared.DTOs.Menu;
 
 namespace Server.Controllers;
