@@ -12,7 +12,7 @@ namespace Server.Network.Routing;
 // Được gọi TUẦN TỰ bởi một worker duy nhất, nên hai yêu cầu không bao giờ sửa dữ liệu chồng nhau.
 public sealed class MessageRouter(
     IBackendRouting backend, ProcessedOrderLog processed,
-    TableLockManager locks, ILogger<MessageRouter> logger)
+    TableLockManager locks, MenuCommandHandler menuHandler, ILogger<MessageRouter> logger)
 {
     public async Task RouteAsync(ClientSession session, string line, Action<Outbound> emit, CancellationToken ct)
     {

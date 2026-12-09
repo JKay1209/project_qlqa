@@ -73,4 +73,7 @@ public static class RoutingRules
     // Gộp / tách / khóa bàn: cùng nhóm quyền đổi trạng thái bàn
     public static bool CanMergeSplit(UserRole r)
         => r is UserRole.Waiter or UserRole.Cashier or UserRole.Admin or UserRole.Manager;
+
+    // Sửa thực đơn / danh mục / khuyến mãi
+    public static bool CanManageMenu(UserRole r) => r is UserRole.Admin or UserRole.Manager;
 }

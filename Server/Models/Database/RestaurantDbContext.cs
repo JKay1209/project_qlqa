@@ -15,6 +15,7 @@ public class RestaurantDbContext(DbContextOptions<RestaurantDbContext> options) 
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderDetail> OrderDetails => Set<OrderDetail>();
     public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<Promotion> Promotions => Set<Promotion>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -159,6 +160,19 @@ public class RestaurantDbContext(DbContextOptions<RestaurantDbContext> options) 
              .WithMany(o => o.Payments)
              .HasForeignKey(x => x.OrderId)
              .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<Promotion>(e =>
+        {
+            e.ToTable("Promotions");
+            e.HasKey(x => x.PromotionId);
+            e.Property(x => x.Name).IsRequired().HasMaxLength(100);
+            e.HasIndex(x => new { x.IsActive, x.StartDate, x.EndDate });
+
+            e.HasOne(x => x.Category).WithMany()
+             .HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.MenuItem).WithMany()
+             .HasForeignKey(x => x.MenuItemId).OnDelete(DeleteBehavior.Restrict);
         });
     }
 }
