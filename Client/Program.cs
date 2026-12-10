@@ -9,8 +9,7 @@ namespace Client
         static void Main()
         {
             ApplicationConfiguration.Initialize();
-            //Application.Run(new main());
-            Application.Run(new TableSelectionForm());
+            Application.Run(new main());
         }
     }
 }
