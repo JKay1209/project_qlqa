@@ -40,27 +40,30 @@
             // 
             // btnTable
             // 
-            btnTable.Location = new Point(272, 151);
+            btnTable.Location = new Point(311, 201);
+            btnTable.Margin = new Padding(3, 4, 3, 4);
             btnTable.Name = "btnTable";
-            btnTable.Size = new Size(106, 23);
+            btnTable.Size = new Size(121, 31);
             btnTable.TabIndex = 1;
             btnTable.Text = "Quản lý bàn";
             btnTable.UseVisualStyleBackColor = true;
             // 
             // btnOrder
             // 
-            btnOrder.Location = new Point(272, 246);
+            btnOrder.Location = new Point(311, 328);
+            btnOrder.Margin = new Padding(3, 4, 3, 4);
             btnOrder.Name = "btnOrder";
-            btnOrder.Size = new Size(75, 23);
+            btnOrder.Size = new Size(86, 31);
             btnOrder.TabIndex = 3;
             btnOrder.Text = "Đơn hàng";
             btnOrder.UseVisualStyleBackColor = true;
             // 
             // btnLogout
             // 
-            btnLogout.Location = new Point(423, 246);
+            btnLogout.Location = new Point(483, 328);
+            btnLogout.Margin = new Padding(3, 4, 3, 4);
             btnLogout.Name = "btnLogout";
-            btnLogout.Size = new Size(75, 23);
+            btnLogout.Size = new Size(86, 31);
             btnLogout.TabIndex = 4;
             btnLogout.Text = "Đăng xuất";
             btnLogout.UseVisualStyleBackColor = true;
@@ -68,10 +71,9 @@
             // 
             // btnRegisterAccount
             // 
-            btnRegisterAccount.Location = new Point(423, 201);
-            btnRegisterAccount.Margin = new Padding(3, 2, 3, 2);
+            btnRegisterAccount.Location = new Point(483, 268);
             btnRegisterAccount.Name = "btnRegisterAccount";
-            btnRegisterAccount.Size = new Size(97, 22);
+            btnRegisterAccount.Size = new Size(111, 29);
             btnRegisterAccount.TabIndex = 5;
             btnRegisterAccount.Text = "Tạo tài khoản";
             btnRegisterAccount.UseVisualStyleBackColor = true;
@@ -79,9 +81,10 @@
             // 
             // btnMenu
             // 
-            btnMenu.Location = new Point(272, 200);
+            btnMenu.Location = new Point(311, 267);
+            btnMenu.Margin = new Padding(3, 4, 3, 4);
             btnMenu.Name = "btnMenu";
-            btnMenu.Size = new Size(75, 23);
+            btnMenu.Size = new Size(86, 31);
             btnMenu.TabIndex = 2;
             btnMenu.Text = "Thực đơn";
             btnMenu.UseVisualStyleBackColor = true;
@@ -91,28 +94,30 @@
             lblWelcome.AutoSize = true;
             lblWelcome.BackColor = Color.Transparent;
             lblWelcome.Font = new Font("Segoe UI", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 163);
-            lblWelcome.Location = new Point(281, 93);
+            lblWelcome.Location = new Point(321, 124);
             lblWelcome.Name = "lblWelcome";
-            lblWelcome.Size = new Size(213, 25);
+            lblWelcome.Size = new Size(276, 32);
             lblWelcome.TabIndex = 0;
             lblWelcome.Text = "Xin chào, Quản trị viên";
             // 
             // btnSelectTable
             // 
-            btnSelectTable.Location = new Point(423, 151);
+            btnSelectTable.Location = new Point(483, 201);
+            btnSelectTable.Margin = new Padding(3, 4, 3, 4);
             btnSelectTable.Name = "btnSelectTable";
-            btnSelectTable.Size = new Size(71, 23);
+            btnSelectTable.Size = new Size(81, 31);
             btnSelectTable.TabIndex = 6;
             btnSelectTable.Text = "Chọn bàn";
             btnSelectTable.UseVisualStyleBackColor = true;
+            btnSelectTable.Click += btnSelectTable_Click;
             // 
             // MainForm
             // 
-            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackgroundImage = (Image)resources.GetObject("$this.BackgroundImage");
             BackgroundImageLayout = ImageLayout.Zoom;
-            ClientSize = new Size(742, 417);
+            ClientSize = new Size(848, 556);
             Controls.Add(btnSelectTable);
             Controls.Add(btnRegisterAccount);
             Controls.Add(btnLogout);
@@ -121,6 +126,7 @@
             Controls.Add(btnTable);
             Controls.Add(lblWelcome);
             DoubleBuffered = true;
+            Margin = new Padding(3, 4, 3, 4);
             Name = "MainForm";
             Text = "MainForm";
             Load += MainForm_Load;
