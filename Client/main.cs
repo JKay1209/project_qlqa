@@ -120,12 +120,14 @@ namespace project_qlqa
                     MessageBox.Show("Đăng nhập thành công");
 
                     MainForm frm = new MainForm();
-
+                    frm.FormClosed += (s, args) =>
+                    {
+                        // Nếu MainForm đóng mà không phải do đăng xuất (login form đang ẩn) thì thoát app
+                        if (!this.Visible) 
+                            this.Close();
+                    };
                     frm.Show();
-
                     this.Hide();
-
-                    this.Close();
                 }
                 else
                 {

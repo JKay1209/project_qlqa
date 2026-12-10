@@ -42,5 +42,13 @@ namespace Client.Layout
 
             Close();
         }
+
+        private void btnSelectTable_Click(object sender, EventArgs e)
+        {
+            this.Hide();
+            TableSelectionForm tsf = new TableSelectionForm();
+            tsf.Show();
+            tsf.FormClosed += (s, args) => this.Close();
+        }
     }
 }
