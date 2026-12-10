@@ -1,4 +1,4 @@
-using Shared.DTOs.Auth;
+using Shared.DTOs.Common;
 
 namespace Server.Middleware;
 
