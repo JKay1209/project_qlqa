@@ -1,3 +1,4 @@
+using Client.Layout;
 using project_qlqa;
 
 namespace Client
@@ -8,7 +9,8 @@ namespace Client
         static void Main()
         {
             ApplicationConfiguration.Initialize();
-            Application.Run(new main());
+            //Application.Run(new main());
+            Application.Run(new TableSelectionForm());
         }
     }
 }

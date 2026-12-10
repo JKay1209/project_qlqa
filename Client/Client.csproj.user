@@ -10,10 +10,16 @@
     <Compile Update="Layout\MainLayout.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Update="Layout\MenuForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Update="Layout\RegisterForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Update="Layout\ResetPasswordForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Layout\TableSelectionForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Update="main.cs">

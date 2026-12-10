@@ -29,61 +29,38 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
-            lblWelcome = new Label();
             btnTable = new Button();
-            btnMenu = new Button();
             btnOrder = new Button();
             btnLogout = new Button();
             btnRegisterAccount = new Button();
+            btnMenu = new Button();
+            lblWelcome = new Label();
+            btnSelectTable = new Button();
             SuspendLayout();
-            // 
-            // lblWelcome
-            // 
-            lblWelcome.AutoSize = true;
-            lblWelcome.BackColor = Color.Transparent;
-            lblWelcome.Font = new Font("Segoe UI", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 163);
-            lblWelcome.Location = new Point(369, 145);
-            lblWelcome.Name = "lblWelcome";
-            lblWelcome.Size = new Size(276, 32);
-            lblWelcome.TabIndex = 0;
-            lblWelcome.Text = "Xin chào, Quản trị viên";
             // 
             // btnTable
             // 
-            btnTable.Location = new Point(329, 229);
-            btnTable.Margin = new Padding(3, 4, 3, 4);
+            btnTable.Location = new Point(272, 151);
             btnTable.Name = "btnTable";
-            btnTable.Size = new Size(121, 31);
+            btnTable.Size = new Size(106, 23);
             btnTable.TabIndex = 1;
             btnTable.Text = "Quản lý bàn";
             btnTable.UseVisualStyleBackColor = true;
             // 
-            // btnMenu
-            // 
-            btnMenu.Location = new Point(329, 297);
-            btnMenu.Margin = new Padding(3, 4, 3, 4);
-            btnMenu.Name = "btnMenu";
-            btnMenu.Size = new Size(86, 31);
-            btnMenu.TabIndex = 2;
-            btnMenu.Text = "Thực đơn";
-            btnMenu.UseVisualStyleBackColor = true;
-            // 
             // btnOrder
             // 
-            btnOrder.Location = new Point(329, 360);
-            btnOrder.Margin = new Padding(3, 4, 3, 4);
+            btnOrder.Location = new Point(272, 246);
             btnOrder.Name = "btnOrder";
-            btnOrder.Size = new Size(86, 31);
+            btnOrder.Size = new Size(75, 23);
             btnOrder.TabIndex = 3;
             btnOrder.Text = "Đơn hàng";
             btnOrder.UseVisualStyleBackColor = true;
             // 
             // btnLogout
             // 
-            btnLogout.Location = new Point(533, 360);
-            btnLogout.Margin = new Padding(3, 4, 3, 4);
+            btnLogout.Location = new Point(423, 246);
             btnLogout.Name = "btnLogout";
-            btnLogout.Size = new Size(86, 31);
+            btnLogout.Size = new Size(75, 23);
             btnLogout.TabIndex = 4;
             btnLogout.Text = "Đăng xuất";
             btnLogout.UseVisualStyleBackColor = true;
@@ -91,21 +68,52 @@
             // 
             // btnRegisterAccount
             // 
-            btnRegisterAccount.Location = new Point(508, 299);
+            btnRegisterAccount.Location = new Point(423, 201);
+            btnRegisterAccount.Margin = new Padding(3, 2, 3, 2);
             btnRegisterAccount.Name = "btnRegisterAccount";
-            btnRegisterAccount.Size = new Size(137, 29);
+            btnRegisterAccount.Size = new Size(97, 22);
             btnRegisterAccount.TabIndex = 5;
             btnRegisterAccount.Text = "Tạo tài khoản";
             btnRegisterAccount.UseVisualStyleBackColor = true;
             btnRegisterAccount.Click += btnRegisterAccount_Click;
             // 
+            // btnMenu
+            // 
+            btnMenu.Location = new Point(272, 200);
+            btnMenu.Name = "btnMenu";
+            btnMenu.Size = new Size(75, 23);
+            btnMenu.TabIndex = 2;
+            btnMenu.Text = "Thực đơn";
+            btnMenu.UseVisualStyleBackColor = true;
+            // 
+            // lblWelcome
+            // 
+            lblWelcome.AutoSize = true;
+            lblWelcome.BackColor = Color.Transparent;
+            lblWelcome.Font = new Font("Segoe UI", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 163);
+            lblWelcome.Location = new Point(281, 93);
+            lblWelcome.Name = "lblWelcome";
+            lblWelcome.Size = new Size(213, 25);
+            lblWelcome.TabIndex = 0;
+            lblWelcome.Text = "Xin chào, Quản trị viên";
+            // 
+            // btnSelectTable
+            // 
+            btnSelectTable.Location = new Point(423, 151);
+            btnSelectTable.Name = "btnSelectTable";
+            btnSelectTable.Size = new Size(71, 23);
+            btnSelectTable.TabIndex = 6;
+            btnSelectTable.Text = "Chọn bàn";
+            btnSelectTable.UseVisualStyleBackColor = true;
+            // 
             // MainForm
             // 
-            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackgroundImage = (Image)resources.GetObject("$this.BackgroundImage");
             BackgroundImageLayout = ImageLayout.Zoom;
-            ClientSize = new Size(974, 633);
+            ClientSize = new Size(742, 417);
+            Controls.Add(btnSelectTable);
             Controls.Add(btnRegisterAccount);
             Controls.Add(btnLogout);
             Controls.Add(btnOrder);
@@ -113,7 +121,6 @@
             Controls.Add(btnTable);
             Controls.Add(lblWelcome);
             DoubleBuffered = true;
-            Margin = new Padding(3, 4, 3, 4);
             Name = "MainForm";
             Text = "MainForm";
             Load += MainForm_Load;
@@ -122,12 +129,12 @@
         }
 
         #endregion
-
-        private Label lblWelcome;
         private Button btnTable;
-        private Button btnMenu;
         private Button btnOrder;
         private Button btnLogout;
         private Button btnRegisterAccount;
+        private Button btnMenu;
+        private Label lblWelcome;
+        private Button btnSelectTable;
     }
 }

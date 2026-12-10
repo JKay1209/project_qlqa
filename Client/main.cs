@@ -132,6 +132,8 @@ namespace project_qlqa
                     frm.Show();
 
                     this.Hide();
+
+                    this.Close();
                 }
                 else
                 {
