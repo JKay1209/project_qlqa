@@ -42,34 +42,38 @@
             // 
             label1.AutoSize = true;
             label1.Font = new Font("Segoe UI", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 163);
-            label1.Location = new Point(203, 49);
+            label1.Location = new Point(377, 105);
+            label1.Margin = new Padding(6, 0, 6, 0);
             label1.Name = "label1";
-            label1.Size = new Size(171, 25);
+            label1.Size = new Size(341, 51);
             label1.TabIndex = 0;
             label1.Text = "QUÊN MẬT KHẨU";
             // 
             // txtEmail
             // 
-            txtEmail.Location = new Point(159, 111);
+            txtEmail.Location = new Point(295, 237);
+            txtEmail.Margin = new Padding(6, 6, 6, 6);
             txtEmail.Name = "txtEmail";
-            txtEmail.Size = new Size(225, 23);
+            txtEmail.Size = new Size(414, 39);
             txtEmail.TabIndex = 1;
             // 
             // label2
             // 
             label2.AutoSize = true;
             label2.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 163);
-            label2.Location = new Point(159, 91);
+            label2.Location = new Point(295, 194);
+            label2.Margin = new Padding(6, 0, 6, 0);
             label2.Name = "label2";
-            label2.Size = new Size(39, 17);
+            label2.Size = new Size(75, 36);
             label2.TabIndex = 2;
             label2.Text = "Email";
             // 
             // btnSendOTP
             // 
-            btnSendOTP.Location = new Point(159, 149);
+            btnSendOTP.Location = new Point(295, 318);
+            btnSendOTP.Margin = new Padding(6, 6, 6, 6);
             btnSendOTP.Name = "btnSendOTP";
-            btnSendOTP.Size = new Size(75, 23);
+            btnSendOTP.Size = new Size(139, 49);
             btnSendOTP.TabIndex = 3;
             btnSendOTP.Text = "Gửi OTP";
             btnSendOTP.UseVisualStyleBackColor = true;
@@ -78,24 +82,27 @@
             // lblOTP
             // 
             lblOTP.AutoSize = true;
-            lblOTP.Location = new Point(159, 188);
+            lblOTP.Location = new Point(295, 401);
+            lblOTP.Margin = new Padding(6, 0, 6, 0);
             lblOTP.Name = "lblOTP";
-            lblOTP.Size = new Size(49, 15);
+            lblOTP.Size = new Size(98, 32);
             lblOTP.TabIndex = 4;
             lblOTP.Text = "Mã OTP";
             // 
             // txtOTP
             // 
-            txtOTP.Location = new Point(159, 206);
+            txtOTP.Location = new Point(295, 439);
+            txtOTP.Margin = new Padding(6, 6, 6, 6);
             txtOTP.Name = "txtOTP";
-            txtOTP.Size = new Size(225, 23);
+            txtOTP.Size = new Size(414, 39);
             txtOTP.TabIndex = 5;
             // 
             // btnVerifyOTP
             // 
-            btnVerifyOTP.Location = new Point(159, 245);
+            btnVerifyOTP.Location = new Point(295, 523);
+            btnVerifyOTP.Margin = new Padding(6, 6, 6, 6);
             btnVerifyOTP.Name = "btnVerifyOTP";
-            btnVerifyOTP.Size = new Size(93, 23);
+            btnVerifyOTP.Size = new Size(173, 49);
             btnVerifyOTP.TabIndex = 6;
             btnVerifyOTP.Text = "Xác thực OTP";
             btnVerifyOTP.UseVisualStyleBackColor = true;
@@ -103,11 +110,11 @@
             // 
             // ForgotPasswordForm
             // 
-            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleDimensions = new SizeF(13F, 32F);
             AutoScaleMode = AutoScaleMode.Font;
             BackgroundImage = (Image)resources.GetObject("$this.BackgroundImage");
             BackgroundImageLayout = ImageLayout.Zoom;
-            ClientSize = new Size(584, 331);
+            ClientSize = new Size(1085, 609);
             Controls.Add(btnVerifyOTP);
             Controls.Add(txtOTP);
             Controls.Add(lblOTP);
@@ -116,6 +123,7 @@
             Controls.Add(txtEmail);
             Controls.Add(label1);
             DoubleBuffered = true;
+            Margin = new Padding(6, 6, 6, 6);
             Name = "ForgotPasswordForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "a";

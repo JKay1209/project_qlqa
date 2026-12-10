@@ -30,9 +30,9 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(main));
             panelLogin = new Panel();
-            btnOpenRegister = new LinkLabel();
             lblSubTitle = new Label();
             linkForgot = new LinkLabel();
+            btnOpenRegister = new LinkLabel();
             btnLogin = new Button();
             chkRemember = new CheckBox();
             txtPass = new TextBox();
@@ -60,33 +60,22 @@
             panelLogin.Controls.Add(lblTitle);
             panelLogin.Controls.Add(picLogo);
             panelLogin.Font = new Font("Segoe UI", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 163);
-            panelLogin.Location = new Point(278, 90);
+            panelLogin.Location = new Point(528, 26);
+            panelLogin.Margin = new Padding(6);
             panelLogin.Name = "panelLogin";
-            panelLogin.Size = new Size(241, 359);
+            panelLogin.Size = new Size(448, 766);
             panelLogin.TabIndex = 0;
             panelLogin.Paint += panel1_Paint;
-            // 
-            // btnOpenRegister
-            // 
-            btnOpenRegister.AutoSize = true;
-            btnOpenRegister.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 163);
-            btnOpenRegister.Location = new Point(52, 333);
-            btnOpenRegister.Name = "btnOpenRegister";
-            btnOpenRegister.RightToLeft = RightToLeft.No;
-            btnOpenRegister.Size = new Size(121, 17);
-            btnOpenRegister.TabIndex = 11;
-            btnOpenRegister.TabStop = true;
-            btnOpenRegister.Text = "Đăng ký tài khoản";
-            btnOpenRegister.Click += btnOpenRegister_Click;
             // 
             // lblSubTitle
             // 
             lblSubTitle.AutoSize = true;
             lblSubTitle.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 163);
             lblSubTitle.ForeColor = SystemColors.GrayText;
-            lblSubTitle.Location = new Point(52, 109);
+            lblSubTitle.Location = new Point(97, 233);
+            lblSubTitle.Margin = new Padding(6, 0, 6, 0);
             lblSubTitle.Name = "lblSubTitle";
-            lblSubTitle.Size = new Size(133, 13);
+            lblSubTitle.Size = new Size(248, 30);
             lblSubTitle.TabIndex = 2;
             lblSubTitle.Text = "Chào mừng bạn quay lại";
             lblSubTitle.Click += lblSubTitle_Click;
@@ -95,22 +84,38 @@
             // 
             linkForgot.AutoSize = true;
             linkForgot.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 163);
-            linkForgot.Location = new Point(61, 313);
+            linkForgot.Location = new Point(113, 668);
+            linkForgot.Margin = new Padding(6, 0, 6, 0);
             linkForgot.Name = "linkForgot";
-            linkForgot.Size = new Size(102, 17);
+            linkForgot.Size = new Size(205, 36);
             linkForgot.TabIndex = 10;
             linkForgot.TabStop = true;
             linkForgot.Text = "Quên mật khẩu?";
             linkForgot.LinkClicked += linkForgot_LinkClicked;
+            // 
+            // btnOpenRegister
+            // 
+            btnOpenRegister.AutoSize = true;
+            btnOpenRegister.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 163);
+            btnOpenRegister.Location = new Point(97, 710);
+            btnOpenRegister.Margin = new Padding(6, 0, 6, 0);
+            btnOpenRegister.Name = "btnOpenRegister";
+            btnOpenRegister.RightToLeft = RightToLeft.No;
+            btnOpenRegister.Size = new Size(238, 36);
+            btnOpenRegister.TabIndex = 11;
+            btnOpenRegister.TabStop = true;
+            btnOpenRegister.Text = "Đăng ký tài khoản";
+            btnOpenRegister.Click += btnOpenRegister_Click;
             // 
             // btnLogin
             // 
             btnLogin.BackColor = SystemColors.HotTrack;
             btnLogin.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 163);
             btnLogin.ForeColor = SystemColors.ButtonHighlight;
-            btnLogin.Location = new Point(22, 270);
+            btnLogin.Location = new Point(41, 576);
+            btnLogin.Margin = new Padding(6);
             btnLogin.Name = "btnLogin";
-            btnLogin.Size = new Size(194, 40);
+            btnLogin.Size = new Size(360, 85);
             btnLogin.TabIndex = 9;
             btnLogin.Text = "Đăng nhập";
             btnLogin.UseVisualStyleBackColor = false;
@@ -120,9 +125,10 @@
             chkRemember.AutoSize = true;
             chkRemember.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 163);
             chkRemember.ForeColor = SystemColors.GrayText;
-            chkRemember.Location = new Point(22, 247);
+            chkRemember.Location = new Point(41, 527);
+            chkRemember.Margin = new Padding(6);
             chkRemember.Name = "chkRemember";
-            chkRemember.Size = new Size(85, 17);
+            chkRemember.Size = new Size(151, 34);
             chkRemember.TabIndex = 8;
             chkRemember.Text = "Ghi nhớ tôi";
             chkRemember.UseVisualStyleBackColor = true;
@@ -130,9 +136,10 @@
             // txtPass
             // 
             txtPass.Font = new Font("Segoe UI", 11.25F, FontStyle.Bold, GraphicsUnit.Point, 163);
-            txtPass.Location = new Point(22, 214);
+            txtPass.Location = new Point(41, 457);
+            txtPass.Margin = new Padding(6);
             txtPass.Name = "txtPass";
-            txtPass.Size = new Size(193, 27);
+            txtPass.Size = new Size(355, 47);
             txtPass.TabIndex = 7;
             txtPass.UseSystemPasswordChar = true;
             // 
@@ -140,18 +147,20 @@
             // 
             lblPass.AutoSize = true;
             lblPass.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 163);
-            lblPass.Location = new Point(22, 196);
+            lblPass.Location = new Point(41, 418);
+            lblPass.Margin = new Padding(6, 0, 6, 0);
             lblPass.Name = "lblPass";
-            lblPass.Size = new Size(57, 15);
+            lblPass.Size = new Size(115, 32);
             lblPass.TabIndex = 6;
             lblPass.Text = "Mật khẩu";
             // 
             // txtUser
             // 
             txtUser.Font = new Font("Segoe UI", 11.25F, FontStyle.Bold, GraphicsUnit.Point, 163);
-            txtUser.Location = new Point(22, 154);
+            txtUser.Location = new Point(41, 329);
+            txtUser.Margin = new Padding(6);
             txtUser.Name = "txtUser";
-            txtUser.Size = new Size(194, 27);
+            txtUser.Size = new Size(357, 47);
             txtUser.TabIndex = 4;
             txtUser.TextChanged += textBox1_TextChanged;
             // 
@@ -159,19 +168,21 @@
             // 
             lblUser.AutoSize = true;
             lblUser.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 163);
-            lblUser.Location = new Point(21, 136);
+            lblUser.Location = new Point(39, 290);
+            lblUser.Margin = new Padding(6, 0, 6, 0);
             lblUser.Name = "lblUser";
-            lblUser.Size = new Size(58, 15);
+            lblUser.Size = new Size(115, 32);
             lblUser.TabIndex = 3;
             lblUser.Text = "Tài khoản";
             // 
             // lblTitle
             // 
             lblTitle.AutoSize = true;
-            lblTitle.Font = new Font("Segoe UI", 11.25F, FontStyle.Bold, GraphicsUnit.Point, 163);
-            lblTitle.Location = new Point(0, 89);
+            lblTitle.Font = new Font("Segoe UI", 10.125F, FontStyle.Bold, GraphicsUnit.Point, 163);
+            lblTitle.Location = new Point(6, 196);
+            lblTitle.Margin = new Padding(6, 0, 6, 0);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(241, 20);
+            lblTitle.Size = new Size(443, 37);
             lblTitle.TabIndex = 1;
             lblTitle.Text = "Đăng nhập vào tài khoản của bạn";
             lblTitle.Click += lblTitle_Click;
@@ -181,23 +192,24 @@
             picLogo.BackColor = Color.Transparent;
             picLogo.Image = (Image)resources.GetObject("picLogo.Image");
             picLogo.InitialImage = null;
-            picLogo.Location = new Point(44, 0);
+            picLogo.Location = new Point(83, 26);
+            picLogo.Margin = new Padding(6);
             picLogo.Name = "picLogo";
-            picLogo.Size = new Size(141, 97);
+            picLogo.Size = new Size(262, 207);
             picLogo.SizeMode = PictureBoxSizeMode.Zoom;
             picLogo.TabIndex = 0;
             picLogo.TabStop = false;
             // 
             // main
             // 
-            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleDimensions = new SizeF(13F, 32F);
             AutoScaleMode = AutoScaleMode.Font;
             BackgroundImage = (Image)resources.GetObject("$this.BackgroundImage");
             BackgroundImageLayout = ImageLayout.Stretch;
-            ClientSize = new Size(804, 461);
+            ClientSize = new Size(1493, 830);
             Controls.Add(panelLogin);
-            Margin = new Padding(3, 2, 3, 2);
-            MinimumSize = new Size(667, 460);
+            Margin = new Padding(6, 4, 6, 4);
+            MinimumSize = new Size(1216, 901);
             Name = "main";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Quản Lý Quán Ăn";
