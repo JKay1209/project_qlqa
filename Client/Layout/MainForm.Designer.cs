@@ -28,13 +28,9 @@
         /// </summary>
         private void InitializeComponent()
         {
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
-            btnTable = new Button();
-            btnOrder = new Button();
-            btnLogout = new Button();
-            btnRegisterAccount = new Button();
-            btnMenu = new Button();
             lblWelcome = new Label();
+            SuspendLayout();
+            // 
             btnSelectTable = new Button();
             btnIncomeReport = new Button();
             btnInventory = new Button();
@@ -146,8 +142,8 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackgroundImage = (Image)resources.GetObject("$this.BackgroundImage");
             BackgroundImageLayout = ImageLayout.Zoom;
+            ClientSize = new Size(742, 417);
             ClientSize = new Size(848, 556);
             Controls.Add(lblStockAlert);
             Controls.Add(btnInventory);
@@ -169,11 +165,6 @@
         }
 
         #endregion
-        private Button btnTable;
-        private Button btnOrder;
-        private Button btnLogout;
-        private Button btnRegisterAccount;
-        private Button btnMenu;
         private Label lblWelcome;
         private Button btnSelectTable;
         private Button btnIncomeReport;

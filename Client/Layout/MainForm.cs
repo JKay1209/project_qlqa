@@ -43,6 +43,7 @@ namespace Client.Layout
 
         }
 
+
         private void btnRegisterAccount_Click(object sender, EventArgs e)
         {
             using var form = new RegisterForm();
