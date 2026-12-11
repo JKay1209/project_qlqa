@@ -10,6 +10,7 @@ using Server.Network.Tcp;
 using Server.Repositories;
 using Server.Security;
 using Server.Services.Auth;
+using Server.Services.IncomeReport;
 using Server.Services.Menu;
 using Server.Services.Restaurant;
 using System.Text.Json.Serialization;
@@ -37,6 +38,7 @@ builder.Services.AddSingleton<EmailService>();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<TokenBlacklist>();
 builder.Services.AddSingleton<LoginThrottle>();
+builder.Services.AddScoped<ReportService>();          // Task 25: Báo cáo doanh thu
 
 // Chuẩn bị cho real-time
 builder.Services.AddSignalR();

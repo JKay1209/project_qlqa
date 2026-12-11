@@ -1,4 +1,5 @@
 ﻿using Client.LayoutLogics.Auth;
+using Client.LayoutLogics.IncomeReport;
 using Client.Security;
 using project_qlqa;
 using Shared.Enums;
@@ -18,6 +19,7 @@ namespace Client.Layout
             InitializeComponent();
             lblWelcome.Text = "Xin chào, " + SessionManager.DisplayName;
             btnRegisterAccount.Visible = SessionManager.Role == UserRole.Admin;   // ẩn với người khác
+            btnIncomeReport.Visible = IncomeReportLogic.CanView(SessionManager.Role);
         }
 
         private void MainForm_Load(object sender, EventArgs e)
@@ -46,9 +48,15 @@ namespace Client.Layout
         private void btnSelectTable_Click(object sender, EventArgs e)
         {
             this.Hide();
-            TableSelectionForm tsf = new TableSelectionForm();
-            tsf.Show();
-            tsf.FormClosed += (s, args) => this.Close();
+            TableSelectionForm table_selection = new TableSelectionForm();
+            table_selection.Show();
+            table_selection.FormClosed += (s, args) => this.Close();
+        }
+
+        private void btnIncomeReport_Click(object sender, EventArgs e)
+        {
+            IncomeReport.IncomeReportForm income_report= new IncomeReport.IncomeReportForm();
+            income_report.ShowDialog(this);
         }
     }
 }

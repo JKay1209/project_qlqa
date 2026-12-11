@@ -36,6 +36,7 @@
             btnMenu = new Button();
             lblWelcome = new Label();
             btnSelectTable = new Button();
+            btnIncomeReport = new Button();
             SuspendLayout();
             // 
             // btnTable
@@ -111,6 +112,16 @@
             btnSelectTable.UseVisualStyleBackColor = true;
             btnSelectTable.Click += btnSelectTable_Click;
             // 
+            // btnIncomeReport
+            // 
+            btnIncomeReport.Location = new Point(235, 392);
+            btnIncomeReport.Name = "btnIncomeReport";
+            btnIncomeReport.Size = new Size(182, 29);
+            btnIncomeReport.TabIndex = 7;
+            btnIncomeReport.Text = "Báo cáo doanh thu";
+            btnIncomeReport.UseVisualStyleBackColor = true;
+            btnIncomeReport.Click += btnIncomeReport_Click;
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -118,6 +129,7 @@
             BackgroundImage = (Image)resources.GetObject("$this.BackgroundImage");
             BackgroundImageLayout = ImageLayout.Zoom;
             ClientSize = new Size(848, 556);
+            Controls.Add(btnIncomeReport);
             Controls.Add(btnSelectTable);
             Controls.Add(btnRegisterAccount);
             Controls.Add(btnLogout);
@@ -142,5 +154,6 @@
         private Button btnMenu;
         private Label lblWelcome;
         private Button btnSelectTable;
+        private Button btnIncomeReport;
     }
 }
