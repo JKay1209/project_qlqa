@@ -3,7 +3,6 @@ using Client.LayoutLogics.Auth;
 using Client.LayoutLogics.IncomeReport;
 using Client.LayoutLogics.Inventory;
 using Client.Security;
-using project_qlqa;
 using Shared.Enums;
 using System;
 using System.Collections.Generic;

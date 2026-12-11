@@ -35,6 +35,11 @@
             btnIncomeReport = new Button();
             btnInventory = new Button();
             lblStockAlert = new Label();
+            btnTable = new Button(); 
+            btnOrder = new Button();
+            btnLogout = new Button();
+            btnRegisterAccount = new Button();
+            btnMenu = new Button();
             SuspendLayout();
             // 
             // btnTable
@@ -170,5 +175,10 @@
         private Button btnIncomeReport;
         private Button btnInventory;
         private Label lblStockAlert;
+        private Button btnTable;
+        private Button btnOrder;
+        private Button btnRegisterAccount;
+        private Button btnMenu;
+        private Button btnLogout;
     }
 }
