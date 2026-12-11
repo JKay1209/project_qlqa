@@ -1,6 +1,5 @@
 using Client.Layout;
 using Client.Network.Socket;
-using project_qlqa;
 
 namespace Client
 {
@@ -10,10 +9,6 @@ namespace Client
         static void Main()
         {
             ApplicationConfiguration.Initialize();
-
-            //Application.Run(new main());
-           
-
 
             try
             {
