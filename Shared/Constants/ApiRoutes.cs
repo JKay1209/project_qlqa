@@ -29,4 +29,10 @@ public static class ApiRoutes
     public const string ReportRevenue = Reports + "/revenue";
     public const string ReportItems = Reports + "/items";
 
+    // =================== Quản lý kho =====================
+    public const string Inventory = "/api/inventory";
+    public const string InventoryIngredients = Inventory + "/ingredients";
+    public const string InventorySuppliers = Inventory + "/suppliers";
+    public const string InventoryMovements = Inventory + "/movements";
+
 }

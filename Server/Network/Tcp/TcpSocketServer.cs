@@ -1,17 +1,18 @@
-﻿using System.Collections.Concurrent;
+﻿using Microsoft.Extensions.Options;
+using Server.Config.Options;
+using Server.Network.Routing;
+using Shared.DTOs.Common;
+using Shared.DTOs.Inventory;
+using Shared.DTOs.Payment;
+using Shared.DTOs.Table;
+using Shared.Protocol;
+using Shared.Serialization;
+using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Channels;
-using Microsoft.Extensions.Options;
-using Server.Network.Routing;
-using Shared.DTOs.Common;
-using Shared.DTOs.Table;
-using Shared.DTOs.Payment;
-using Shared.Protocol;
-using Shared.Serialization;
-using Server.Config.Options;
 
 namespace Server.Network.Tcp;
 
@@ -56,6 +57,9 @@ public class TcpSocketServer(
     public void PublishRefresh() => Post(MessageRouter.RefreshMessage());
 
     public void PublishPaymentCompleted(PaymentCompletedEvent e) => Post(MessageRouter.PaymentDoneMessage(e));
+    
+    // Kho nguyên liệu (Task 32): báo các máy được phép nhận khi tồn vừa xuống mức tối thiểu
+    public void PublishInventoryAlert(InventoryAlertEvent e) => Post(MessageRouter.InventoryAlertMessage(e));
     
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

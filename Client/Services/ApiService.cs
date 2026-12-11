@@ -12,24 +12,19 @@ namespace Client.Services
 {
     internal class ApiService
     {
-        protected readonly HttpClient client =
-            HttpClientManager.Client;
+        protected readonly HttpClient client = HttpClientManager.Client;
 
-        protected Task<T> PostAsync<T>(
-            string url,
-            object data,
-            CancellationToken ct = default)
+        protected Task<T> PostAsync<T>(string url, object data, CancellationToken ct = default)
             => SendAsync<T>(HttpMethod.Post, url, data, ct);
 
-        protected Task<T> GetAsync<T>(
-            string url,
-            CancellationToken ct = default)
+        protected Task<T> GetAsync<T>(string url, CancellationToken ct = default)
             => SendAsync<T>(HttpMethod.Get, url, null, ct);
 
+        protected Task<T> PutAsync<T>(string url, object data, CancellationToken ct = default)
+            => SendAsync<T>(HttpMethod.Put, url, data, ct);
+
         // Server trả MessageResponse khi xóa/ngắt thành công
-        protected Task<MessageResponse> DeleteAsync(
-            string url,
-            CancellationToken ct = default)
+        protected Task<MessageResponse> DeleteAsync(string url, CancellationToken ct = default)
             => SendAsync<MessageResponse>(HttpMethod.Delete, url, null, ct);
 
         // Gửi request chung: gắn token, đọc lỗi, đổi lỗi mạng thành exception của Client

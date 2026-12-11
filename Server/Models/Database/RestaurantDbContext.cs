@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Server.Models.Entities;
+using Server.Models.Entities.Inventory;
 using Shared.Enums;
 
 namespace Server.Models.Database;
@@ -16,6 +17,9 @@ public class RestaurantDbContext(DbContextOptions<RestaurantDbContext> options) 
     public DbSet<OrderDetail> OrderDetails => Set<OrderDetail>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Promotion> Promotions => Set<Promotion>();
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+    public DbSet<Ingredient> Ingredients => Set<Ingredient>();
+    public DbSet<InventoryMovement> InventoryMovements => Set<InventoryMovement>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -173,6 +177,49 @@ public class RestaurantDbContext(DbContextOptions<RestaurantDbContext> options) 
              .HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.MenuItem).WithMany()
              .HasForeignKey(x => x.MenuItemId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<Supplier>(e =>
+        {
+            e.ToTable("Suppliers");
+            e.HasKey(x => x.SupplierId);
+            e.Property(x => x.Name).IsRequired().HasMaxLength(100);
+            e.Property(x => x.Phone).HasMaxLength(20);
+            e.Property(x => x.Address).HasMaxLength(200);
+            e.HasIndex(x => x.Name).IsUnique();
+        });
+
+        b.Entity<Ingredient>(e =>
+        {
+            e.ToTable("Ingredients");
+            e.HasKey(x => x.IngredientId);
+            e.Property(x => x.Name).IsRequired().HasMaxLength(100);
+            e.Property(x => x.Unit).IsRequired().HasMaxLength(20);
+            e.Property(x => x.QuantityOnHand).HasColumnType("decimal(18,3)");   // decimal, không dùng float
+            e.Property(x => x.MinQuantity).HasColumnType("decimal(18,3)");
+            e.HasIndex(x => x.Name).IsUnique();
+
+            e.HasOne(x => x.Supplier).WithMany()
+             .HasForeignKey(x => x.SupplierId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<InventoryMovement>(e =>
+        {
+            e.ToTable("InventoryMovements");
+            e.HasKey(x => x.MovementId);
+            e.Property(x => x.Type).HasConversion<int>();
+            e.Property(x => x.Quantity).HasColumnType("decimal(18,3)");
+            e.Property(x => x.UnitCost).HasColumnType("decimal(18,2)");
+            e.Property(x => x.Note).HasMaxLength(300);
+            e.HasIndex(x => new { x.IngredientId, x.CreatedAt });
+            e.HasIndex(x => x.CreatedAt);
+
+            e.HasOne(x => x.Ingredient).WithMany()
+             .HasForeignKey(x => x.IngredientId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Supplier).WithMany()
+             .HasForeignKey(x => x.SupplierId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.User).WithMany()
+             .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
         });
     }
 }
