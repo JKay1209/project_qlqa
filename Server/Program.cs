@@ -14,6 +14,7 @@ using Server.Services.IncomeReport;
 using Server.Services.Inventory;
 using Server.Services.Menu;
 using Server.Services.Restaurant;
+using Server.Services.Simulation;
 using System.Text.Json.Serialization;
 
 
@@ -41,6 +42,7 @@ builder.Services.AddSingleton<TokenBlacklist>();
 builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddScoped<ReportService>();        // Task 25: Báo cáo doanh thu
 builder.Services.AddScoped<InventoryService>();     // Task 32: Kho nguyên liệu
+builder.Services.AddScoped<SimulationService>();    // What-if Simulation
 
 // Chuẩn bị cho real-time
 builder.Services.AddSignalR();

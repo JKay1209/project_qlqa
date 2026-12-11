@@ -29,18 +29,67 @@
         private void InitializeComponent()
         {
             lblWelcome = new Label();
-            SuspendLayout();
-            // 
             btnSelectTable = new Button();
             btnIncomeReport = new Button();
             btnInventory = new Button();
             lblStockAlert = new Label();
-            btnTable = new Button(); 
+            btnTable = new Button();
             btnOrder = new Button();
             btnLogout = new Button();
             btnRegisterAccount = new Button();
             btnMenu = new Button();
+            btnSimulation = new Button();
             SuspendLayout();
+            // 
+            // lblWelcome
+            // 
+            lblWelcome.AutoSize = true;
+            lblWelcome.BackColor = Color.Transparent;
+            lblWelcome.Font = new Font("Segoe UI", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 163);
+            lblWelcome.Location = new Point(321, 124);
+            lblWelcome.Name = "lblWelcome";
+            lblWelcome.Size = new Size(276, 32);
+            lblWelcome.TabIndex = 0;
+            lblWelcome.Text = "Xin chào, Quản trị viên";
+            // 
+            // btnSelectTable
+            // 
+            btnSelectTable.Location = new Point(483, 201);
+            btnSelectTable.Margin = new Padding(3, 4, 3, 4);
+            btnSelectTable.Name = "btnSelectTable";
+            btnSelectTable.Size = new Size(81, 31);
+            btnSelectTable.TabIndex = 6;
+            btnSelectTable.Text = "Chọn bàn";
+            btnSelectTable.UseVisualStyleBackColor = true;
+            btnSelectTable.Click += btnSelectTable_Click;
+            // 
+            // btnIncomeReport
+            // 
+            btnIncomeReport.Location = new Point(235, 392);
+            btnIncomeReport.Name = "btnIncomeReport";
+            btnIncomeReport.Size = new Size(182, 29);
+            btnIncomeReport.TabIndex = 7;
+            btnIncomeReport.Text = "Báo cáo doanh thu";
+            btnIncomeReport.UseVisualStyleBackColor = true;
+            btnIncomeReport.Click += btnIncomeReport_Click;
+            // 
+            // btnInventory
+            // 
+            btnInventory.Location = new Point(475, 392);
+            btnInventory.Name = "btnInventory";
+            btnInventory.Size = new Size(94, 29);
+            btnInventory.TabIndex = 8;
+            btnInventory.Text = "btnInventory";
+            btnInventory.UseVisualStyleBackColor = true;
+            // 
+            // lblStockAlert
+            // 
+            lblStockAlert.AutoSize = true;
+            lblStockAlert.Location = new Point(29, 73);
+            lblStockAlert.Name = "lblStockAlert";
+            lblStockAlert.Size = new Size(94, 20);
+            lblStockAlert.TabIndex = 9;
+            lblStockAlert.Text = "lblStockAlert";
             // 
             // btnTable
             // 
@@ -93,63 +142,23 @@
             btnMenu.Text = "Thực đơn";
             btnMenu.UseVisualStyleBackColor = true;
             // 
-            // lblWelcome
+            // btnSimulation
             // 
-            lblWelcome.AutoSize = true;
-            lblWelcome.BackColor = Color.Transparent;
-            lblWelcome.Font = new Font("Segoe UI", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 163);
-            lblWelcome.Location = new Point(321, 124);
-            lblWelcome.Name = "lblWelcome";
-            lblWelcome.Size = new Size(276, 32);
-            lblWelcome.TabIndex = 0;
-            lblWelcome.Text = "Xin chào, Quản trị viên";
-            // 
-            // btnSelectTable
-            // 
-            btnSelectTable.Location = new Point(483, 201);
-            btnSelectTable.Margin = new Padding(3, 4, 3, 4);
-            btnSelectTable.Name = "btnSelectTable";
-            btnSelectTable.Size = new Size(81, 31);
-            btnSelectTable.TabIndex = 6;
-            btnSelectTable.Text = "Chọn bàn";
-            btnSelectTable.UseVisualStyleBackColor = true;
-            btnSelectTable.Click += btnSelectTable_Click;
-            // 
-            // btnIncomeReport
-            // 
-            btnIncomeReport.Location = new Point(235, 392);
-            btnIncomeReport.Name = "btnIncomeReport";
-            btnIncomeReport.Size = new Size(182, 29);
-            btnIncomeReport.TabIndex = 7;
-            btnIncomeReport.Text = "Báo cáo doanh thu";
-            btnIncomeReport.UseVisualStyleBackColor = true;
-            btnIncomeReport.Click += btnIncomeReport_Click;
-            // 
-            // btnInventory
-            // 
-            btnInventory.Location = new Point(475, 392);
-            btnInventory.Name = "btnInventory";
-            btnInventory.Size = new Size(94, 29);
-            btnInventory.TabIndex = 8;
-            btnInventory.Text = "btnInventory";
-            btnInventory.UseVisualStyleBackColor = true;
-            // 
-            // lblStockAlert
-            // 
-            lblStockAlert.AutoSize = true;
-            lblStockAlert.Location = new Point(29, 73);
-            lblStockAlert.Name = "lblStockAlert";
-            lblStockAlert.Size = new Size(50, 20);
-            lblStockAlert.TabIndex = 9;
-            lblStockAlert.Text = "lblStockAlert";
+            btnSimulation.Location = new Point(92, 189);
+            btnSimulation.Name = "btnSimulation";
+            btnSimulation.Size = new Size(94, 29);
+            btnSimulation.TabIndex = 10;
+            btnSimulation.Text = "Simulation";
+            btnSimulation.UseVisualStyleBackColor = true;
+            btnSimulation.Click += btnSimulation_Click;
             // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackgroundImageLayout = ImageLayout.Zoom;
-            ClientSize = new Size(742, 417);
             ClientSize = new Size(848, 556);
+            Controls.Add(btnSimulation);
             Controls.Add(lblStockAlert);
             Controls.Add(btnInventory);
             Controls.Add(btnIncomeReport);
@@ -180,5 +189,6 @@
         private Button btnRegisterAccount;
         private Button btnMenu;
         private Button btnLogout;
+        private Button btnSimulation;
     }
 }
