@@ -1,13 +1,14 @@
-﻿using System.Collections.Concurrent;
-using System.Diagnostics;
-using System.Text.Json;
+﻿using Shared.DTOs.Common;
+using Shared.DTOs.Inventory;
 using Shared.DTOs.Order;
-using Shared.DTOs.Table;
 using Shared.DTOs.Payment;
+using Shared.DTOs.Table;
 using Shared.Enums;
 using Shared.Protocol;
 using Shared.Serialization;
-using Shared.DTOs.Common;
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Text.Json;
 
 namespace Client.Network.Sockets;
 
@@ -175,6 +176,9 @@ internal sealed partial class RealtimeConnection : IDisposable
                 case Protocol.Refresh:
                     RefreshRequested?.Invoke();
                     _ = RequestSyncAsync();      // nhận lại TABLES + ORDERS; màn hình Bếp cũng tự cập nhật
+                    break;
+                case Protocol.InventoryAlert:
+                    InventoryAlert?.Invoke(Read<InventoryAlertEvent>(body));
                     break;
             }
         }

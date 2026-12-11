@@ -37,6 +37,8 @@
             lblWelcome = new Label();
             btnSelectTable = new Button();
             btnIncomeReport = new Button();
+            btnInventory = new Button();
+            lblStockAlert = new Label();
             SuspendLayout();
             // 
             // btnTable
@@ -122,6 +124,24 @@
             btnIncomeReport.UseVisualStyleBackColor = true;
             btnIncomeReport.Click += btnIncomeReport_Click;
             // 
+            // btnInventory
+            // 
+            btnInventory.Location = new Point(475, 392);
+            btnInventory.Name = "btnInventory";
+            btnInventory.Size = new Size(94, 29);
+            btnInventory.TabIndex = 8;
+            btnInventory.Text = "btnInventory";
+            btnInventory.UseVisualStyleBackColor = true;
+            // 
+            // lblStockAlert
+            // 
+            lblStockAlert.AutoSize = true;
+            lblStockAlert.Location = new Point(29, 73);
+            lblStockAlert.Name = "lblStockAlert";
+            lblStockAlert.Size = new Size(50, 20);
+            lblStockAlert.TabIndex = 9;
+            lblStockAlert.Text = "lblStockAlert";
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -129,6 +149,8 @@
             BackgroundImage = (Image)resources.GetObject("$this.BackgroundImage");
             BackgroundImageLayout = ImageLayout.Zoom;
             ClientSize = new Size(848, 556);
+            Controls.Add(lblStockAlert);
+            Controls.Add(btnInventory);
             Controls.Add(btnIncomeReport);
             Controls.Add(btnSelectTable);
             Controls.Add(btnRegisterAccount);
@@ -155,5 +177,7 @@
         private Label lblWelcome;
         private Button btnSelectTable;
         private Button btnIncomeReport;
+        private Button btnInventory;
+        private Label lblStockAlert;
     }
 }
