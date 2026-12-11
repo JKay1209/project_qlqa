@@ -1,4 +1,5 @@
-﻿using Client.Security;
+﻿using Client.LayoutLogics.Auth;
+using Client.Security;
 using project_qlqa;
 using Shared.Enums;
 using System;
@@ -12,13 +13,33 @@ namespace Client.Layout
 {
     public partial class MainForm : Form
     {
-        
+        public MainForm()
+        {
+            InitializeComponent();
+        }
 
         private void MainForm_Load(object sender, EventArgs e)
         {
 
         }
 
-       
+
+        private void btnRegisterAccount_Click(object sender, EventArgs e)
+        {
+            using var form = new RegisterForm();
+            form.ShowDialog(this);  // dialog: Admin tạo xong quay lại MainForm
+        }
+
+        private async void btnLogout_Click(object sender, EventArgs e)
+        {
+            btnLogout.Enabled = false;
+            await new AuthLogic().LogoutAsync();
+
+            var login = Application.OpenForms.OfType<main>().FirstOrDefault();
+            if (login is null) { login = new main(); login.Show(); }
+            else { login.ResetForm(); login.Show(); login.Activate(); }
+
+            Close();
+        }
     }
 }

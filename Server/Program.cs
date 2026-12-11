@@ -1,10 +1,17 @@
-﻿using Server.Config;
+﻿using Microsoft.Extensions.Options;
+using Server.Config.Extensions;
+using Server.Config.Options;
 using Server.Middleware;
 using Server.Models.Database;
 using Server.Network;
+using Server.Network.Discovery;
+using Server.Network.Routing;
+using Server.Network.Tcp;
 using Server.Repositories;
 using Server.Security;
-using Server.Services;
+using Server.Services.Auth;
+using Server.Services.Menu;
+using Server.Services.Restaurant;
 using System.Text.Json.Serialization;
 
 
@@ -23,14 +30,35 @@ builder.Services.AddSingleton<PasswordHasher>();
 builder.Services.AddSingleton<JwtService>();
 builder.Services.AddScoped<EmployeeRepository>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<MenuRepository>();       // Task 15: thực đơn
+builder.Services.AddScoped<MenuService>();
 builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
 builder.Services.AddSingleton<EmailService>();
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<TokenBlacklist>();
+builder.Services.AddSingleton<LoginThrottle>();
 
-// Chuẩn bị cho real-time (chưa dùng)
+// Chuẩn bị cho real-time
 builder.Services.AddSignalR();
 
-// Socket server TCP (Task 05)
-builder.Services.AddHostedService<TcpSocketServer>();
+// Socket server TCP
+builder.Services.Configure<SocketServerOptions>(builder.Configuration.GetSection(SocketServerOptions.SectionName));
+builder.Services.AddSingleton<ClientRegistry>();
+
+builder.Services.AddSingleton(sp =>
+    Shared.Protocol.PacketCodec.FromBase64(
+        sp.GetRequiredService<IOptions<SocketServerOptions>>().Value.AesKey));
+
+// Định tuyến order / trạng thái bàn
+builder.Services.AddSingleton<IBackendRouting, RestaurantBackend>();
+builder.Services.AddSingleton(sp => new ProcessedOrderLog(Path.Combine(
+    builder.Environment.ContentRootPath,
+    sp.GetRequiredService<IOptions<SocketServerOptions>>().Value.ProcessedOrderLogPath)));
+builder.Services.AddSingleton<TableLockManager>();
+builder.Services.AddSingleton<MessageRouter>();
+builder.Services.AddSingleton<TcpSocketServer>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<TcpSocketServer>());
+builder.Services.AddHostedService<DiscoveryResponder>();
 
 var app = builder.Build();
 
