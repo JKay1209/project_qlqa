@@ -1,5 +1,6 @@
 using Client.Layout;
 using Client.LayoutLogics.Auth;
+using Client.Security;
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
