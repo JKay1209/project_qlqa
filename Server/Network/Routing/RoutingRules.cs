@@ -76,4 +76,7 @@ public static class RoutingRules
 
     // Sửa thực đơn / danh mục / khuyến mãi
     public static bool CanManageMenu(UserRole r) => r is UserRole.Admin or UserRole.Manager;
+    // Cảnh báo tồn kho thấp: người quản lý kho và bếp.
+    public static bool ReceivesInventoryAlert(UserRole r)
+        => r is UserRole.Admin or UserRole.Manager or UserRole.Kitchen;
 }

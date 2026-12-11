@@ -4,6 +4,12 @@
     <Compile Update="Layout\ForgotPasswordForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Update="Layout\IncomeReport\IncomeReport.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Layout\Inventory\InventoryForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Update="Layout\MainForm.cs">
       <SubType>Form</SubType>
     </Compile>

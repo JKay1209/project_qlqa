@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <PackageReference Include="QRCoder" Version="1.9.0" />
+    <PackageReference Include="ScottPlot.WinForms" Version="5.1.59" />
   </ItemGroup>
 
   <ItemGroup>
@@ -159,6 +160,7 @@
     <None Update="MenuImages\tom_nuong_muoi_ot.jpg">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <Folder Include="Layout\Auth\" />
   </ItemGroup>
 
 </Project>

@@ -1,12 +1,13 @@
-﻿using System.Text.Json;
-using Shared.DTOs.Order;
-using Shared.DTOs.Table;
-using Shared.DTOs.Payment;
+﻿using Server.Network.Menu;
+using Server.Network.Tcp;
 using Shared.DTOs.Common;
+using Shared.DTOs.Inventory;
+using Shared.DTOs.Order;
+using Shared.DTOs.Payment;
+using Shared.DTOs.Table;
 using Shared.Protocol;
 using Shared.Serialization;
-using Server.Network.Tcp;
-using Server.Network.Menu;
+using System.Text.Json;
 
 namespace Server.Network.Routing;
 
@@ -215,6 +216,10 @@ public sealed class MessageRouter(
 
     public static Outbound PaymentDoneMessage(PaymentCompletedEvent e)
     => new(Message(Protocol.PaymentDone, e), Audience: RoutingRules.ReceivesPaymentDone);
+    public static Outbound InventoryAlertMessage(InventoryAlertEvent e)
+    => new(Message(Protocol.InventoryAlert, e), Audience: RoutingRules.ReceivesInventoryAlert);
+
+
     private async Task MergeAsync(ClientSession session, SessionUser user, Guid id, string json,
         Action<Outbound> emit, Action<string> reply, CancellationToken ct)
     {

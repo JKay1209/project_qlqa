@@ -62,6 +62,9 @@ public static class Protocol
     public const string Data = "DATA";                      // DATA|{id:N}|{json}  (Server -> Client)
     public const string MenuChanged = "MENU_CHANGED";       // MENU_CHANGED (broadcast: thực đơn/khuyến mãi vừa đổi)
 
+    // =================================== Quản lý kho ==========================
+    public const string InventoryAlert = "STOCK_ALERT";   // STOCK_ALERT|{InventoryAlertEvent}
+
     public static readonly IReadOnlySet<string> MenuCommands = new HashSet<string>
     {
         MenuGet, MenuItemAdd, MenuItemUpdate, MenuItemDelete,

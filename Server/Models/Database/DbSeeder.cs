@@ -1,7 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Server.Models.Entities;
-using Shared.Enums;
+using Server.Models.Entities.Inventory;
 using Server.Security;
+using Shared.Enums;
 
 namespace Server.Models.Database;
 
@@ -19,6 +20,7 @@ public static class DbSeeder
         await SeedAdminAsync(db, hasher, config, logger);
         await SeedTablesAsync(db);
         await SeedMenuAsync(db);
+        await SeedInventoryAsync(db);
     }
 
     // Tạo tài khoản admin đầu tiên nếu bảng Users còn trống.
@@ -102,6 +104,27 @@ public static class DbSeeder
                     new MenuItem { Name = "Flan", Price = 25000m }
                 }
             });
+        await db.SaveChangesAsync();
+    }
+
+    // Tạo nhà cung cấp và nguyên liệu mẫu nếu bảng Suppliers còn trống (tồn đầu kỳ, không có dòng nhập/xuất).
+    private static async Task SeedInventoryAsync(RestaurantDbContext db)
+    {
+        if (await db.Suppliers.AnyAsync()) return;
+
+        var meat = new Supplier { Name = "Công ty Thực phẩm Sài Gòn", Phone = "0281234567" };
+        var veg = new Supplier { Name = "Nông sản Đà Lạt", Phone = "0263123456" };
+        db.Suppliers.AddRange(meat, veg);
+
+        db.Ingredients.AddRange(
+            new Ingredient { Name = "Thịt bò", Unit = "kg", QuantityOnHand = 3, MinQuantity = 10, Supplier = meat },  // thấp
+            new Ingredient { Name = "Gà", Unit = "kg", QuantityOnHand = 12, MinQuantity = 10, Supplier = meat },  // sắp hết
+            new Ingredient { Name = "Tôm", Unit = "kg", QuantityOnHand = 0, MinQuantity = 5, Supplier = meat },  // hết
+            new Ingredient { Name = "Gạo", Unit = "kg", QuantityOnHand = 80, MinQuantity = 30, Supplier = veg },
+            new Ingredient { Name = "Rau xà lách", Unit = "kg", QuantityOnHand = 9, MinQuantity = 8, Supplier = veg },
+            new Ingredient { Name = "Trứng", Unit = "quả", QuantityOnHand = 200, MinQuantity = 60, Supplier = veg },
+            new Ingredient { Name = "Cam", Unit = "kg", QuantityOnHand = 25, MinQuantity = 10, Supplier = veg },
+            new Ingredient { Name = "Dầu ăn", Unit = "lít", QuantityOnHand = 40, MinQuantity = 15, Supplier = veg });
         await db.SaveChangesAsync();
     }
 }
