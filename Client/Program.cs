@@ -1,5 +1,5 @@
-using Client.Network;
-using project_qlqa;
+using Client.Layout;
+using Client.Network.Socket;
 
 namespace Client
 {
@@ -27,6 +27,7 @@ namespace Client
             {
                 SocketManager.StopAsync().GetAwaiter().GetResult();
             }
+
         }
     }
 }

@@ -1,10 +1,11 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using Server.Config;
-using Server.Network;
+using Server.Config.Options;
+using Server.Network.Tcp;
 using Shared.DTOs.Auth;
 using Shared.DTOs.Monitor;
+using Shared.DTOs.Common;
 
 namespace Server.Controllers;
 
