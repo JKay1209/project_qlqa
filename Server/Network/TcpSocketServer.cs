@@ -115,8 +115,10 @@ public class TcpSocketServer(
 
         while (!ct.IsCancellationRequested)
         {
-            DeliverOutgoing();
-            SweepIdleSessions();                            // Task 19: dọn zombie
+            try
+            {
+                DeliverOutgoing();
+                SweepIdleSessions();                            // Task 19: dọn zombie
 
             foreach (var s in _sessions.Values.Where(s => s.IsDisconnectRequested).ToList())
                 Close(s, "bị ngắt chủ động");
@@ -145,9 +147,16 @@ public class TcpSocketServer(
                 else if (_sessions.TryGetValue(socket, out var session)) Receive(session, buffer, lines);
             }
 
-            foreach (var socket in write)
-                if (_sessions.TryGetValue(socket, out var session))
-                    Guard(session, session.Flush);
+                foreach (var socket in write)
+                    if (_sessions.TryGetValue(socket, out var session))
+                        Guard(session, session.Flush);
+            }
+            catch (Exception ex) when (!ct.IsCancellationRequested)
+            {
+                // Task 27: lỗi bất ngờ chỉ được ghi log, vòng select vẫn chạy tiếp
+                logger.LogError(ex, "Lỗi không mong muốn trong vòng select, Server vẫn chạy tiếp.");
+                Thread.Sleep(100);
+            }
         }
     }
 
