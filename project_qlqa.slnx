@@ -1,5 +1,8 @@
 <Solution>
+  <Project Path="AttackSimulator/AttackSimulator.csproj" Id="878cd69f-e091-4eec-8fea-665ac73a23c2" />
   <Project Path="Client/Client.csproj" />
   <Project Path="Server/Server.csproj" Id="533dc17b-024d-4aa5-8674-01625a5214cb" />
+  <Project Path="ServerMonitor/ServerMonitor.csproj" Id="a18bfd38-71e0-419c-9e83-4552887a7dc3" />
   <Project Path="Shared/Shared.csproj" Id="b8f0a0e0-ba1e-46e2-84ea-725958e8a759" />
+  <Project Path="StressTester/StressTester.csproj" Id="10c00c66-d45b-43f4-913a-293fb1af41d6" />
 </Solution>

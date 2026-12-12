@@ -16,6 +16,7 @@ using Server.Services.Menu;
 using Server.Services.Restaurant;
 using Server.Services.Simulation;
 using System.Text.Json.Serialization;
+using Server.Network.Menu;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -61,6 +62,8 @@ builder.Services.AddSingleton(sp => new ProcessedOrderLog(Path.Combine(
     builder.Environment.ContentRootPath,
     sp.GetRequiredService<IOptions<SocketServerOptions>>().Value.ProcessedOrderLogPath)));
 builder.Services.AddSingleton<TableLockManager>();
+builder.Services.AddSingleton<IMenuBackend, MenuBackend>();
+builder.Services.AddSingleton<MenuCommandHandler>();
 builder.Services.AddSingleton<MessageRouter>();
 builder.Services.AddSingleton<TcpSocketServer>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<TcpSocketServer>());
