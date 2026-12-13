@@ -18,9 +18,11 @@ public static class DbSeeder
         var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DbSeeder");
 
         await SeedAdminAsync(db, hasher, config, logger);
+        await SeedStaffAccountsAsync(db, hasher, logger);   // Manager, Cashier, Kitchen, Waiter
         await SeedTablesAsync(db);
         await SeedMenuAsync(db);
         await SeedInventoryAsync(db);
+        await SeedOldInvoicesAsync(db, logger);             // phải chạy SAU Tables + Menu + Staff
     }
 
     // Tạo tài khoản admin đầu tiên nếu bảng Users còn trống.
@@ -41,6 +43,41 @@ public static class DbSeeder
         });
         await db.SaveChangesAsync();
         logger.LogWarning("Đã tạo tài khoản mặc định 'admin'. Hãy đổi mật khẩu ngay.");
+    }
+
+    // ===================== Tạo tài khoản mẫu =====================
+    // Mỗi vai trò 1 tài khoản mẫu: Quản lý, Thu ngân, Bếp, Phục vụ.
+    // Mật khẩu tuân thủ AuthController.IsStrongPassword()
+    private static async Task SeedStaffAccountsAsync(RestaurantDbContext db, PasswordHasher hasher, ILogger logger)
+    {
+        // Idempotent: nếu đã có manager1 thì coi như đã seed xong nhóm này.
+        if (await db.Users.AnyAsync(u => u.Username == "manager1")) 
+                return;
+
+        var accounts = new[]
+        {
+            new { Username = "manager1", DisplayName = "Quản lý",  Role = UserRole.Manager, Password = "Manager@123"},
+            new { Username = "cashier1", DisplayName = "Thu ngân",     Role = UserRole.Cashier, Password = "Cashier@123"},
+            new { Username = "kitchen1", DisplayName = "Bếp", Role = UserRole.Kitchen, Password = "Kitchen@123" },
+            new { Username = "waiter1",  DisplayName = "Phục vụ", Role = UserRole.Waiter,  Password = "Waiter@123"},
+        };
+
+        foreach (var a in accounts)
+        {
+            db.Users.Add(new User
+            {
+                Username = a.Username,
+                PasswordHash = hasher.Hash(a.Password),
+                DisplayName = a.DisplayName,
+                RoleId = (int)a.Role,
+                IsActive = true
+            });
+        }
+
+        await db.SaveChangesAsync();
+        logger.LogWarning(
+            "Đã tạo 4 tài khoản mẫu: \n manager1/Manager@123, \n cashier1/Cashier@123, \n " +
+            "kitchen1/Kitchen@123, \n waiter1/Waiter@123");
     }
 
     // Tạo 10 bàn mẫu nếu bảng Tables còn trống.
@@ -126,5 +163,80 @@ public static class DbSeeder
             new Ingredient { Name = "Cam", Unit = "kg", QuantityOnHand = 25, MinQuantity = 10, Supplier = veg },
             new Ingredient { Name = "Dầu ăn", Unit = "lít", QuantityOnHand = 40, MinQuantity = 15, Supplier = veg });
         await db.SaveChangesAsync();
+    }
+
+    // ===================== Tạo các hóa đơn =====================
+    // Dữ liệu lịch sử phục vụ demo Báo cáo doanh thu / món bán chạy / mô phỏng what-if.
+    // KHÔNG đổi Table.Status (bàn vẫn Free) và KHÔNG bắn socket event vì đây là dữ liệu quá khứ.
+    private static async Task SeedOldInvoicesAsync(RestaurantDbContext db, ILogger logger)
+    {
+        if (await db.Orders.AnyAsync(o => o.Status == OrderStatus.Paid)) 
+            return;
+
+        var tables = await db.Tables.OrderBy(t => t.TableId).Take(3).ToListAsync();
+        var items = await db.MenuItems.OrderBy(m => m.MenuItemId).ToListAsync();
+        var waiter = await db.Users.FirstOrDefaultAsync(u => u.RoleId == (int)UserRole.Waiter);
+
+        if (tables.Count < 3 || items.Count < 5 || waiter is null)
+        {
+            logger.LogWarning("Bỏ qua seed hóa đơn cũ: thiếu dữ liệu Tables/MenuItems/Waiter làm nền.");
+            return;
+        }
+
+        // Mỗi hóa đơn: (ngày cách hiện tại bao lâu, bàn, nhân viên, danh sách (món, số lượng), phương thức TT)
+        var invoices = new[]
+        {
+            new { DaysAgo = 7, Table = tables[0], Items = new[] { (items[0], 2), (items[2], 1), (items[5], 2) }, Method = PaymentMethod.Cash },
+            new { DaysAgo = 5, Table = tables[1], Items = new[] { (items[3], 1), (items[6], 3), (items[7], 1) }, Method = PaymentMethod.Transfer },
+            new { DaysAgo = 3, Table = tables[2], Items = new[] { (items[1], 2), (items[4], 1) },               Method = PaymentMethod.Cash },
+            new { DaysAgo = 1, Table = tables[0], Items = new[] { (items[2], 1), (items[6], 2), (items[8 % items.Count], 1) }, Method = PaymentMethod.Transfer },
+        };
+
+        int count = 0;
+        foreach (var inv in invoices)
+        {
+            count++;
+
+            DateTime createdAt = DateTime.UtcNow.AddDays(-inv.DaysAgo).AddHours(-2);
+            DateTime paidAt = DateTime.UtcNow.AddDays(-inv.DaysAgo);
+
+            var order = new Order
+            {
+                TableId = inv.Table.TableId,
+                UserId = waiter.UserId,
+                Status = OrderStatus.Paid,
+                CreatedAt = createdAt,
+                PaidAt = paidAt,
+                Note = "Hóa đơn mẫu (dữ liệu khởi tạo)"
+            };
+
+            decimal total = 0;
+            foreach (var (item, qty) in inv.Items)
+            {
+                var detail = new OrderDetail
+                {
+                    MenuItemId = item.MenuItemId,
+                    Quantity = qty,
+                    UnitPrice = item.Price,          // chốt giá tại thời điểm bán, không phụ thuộc giá hiện tại
+                    Status = ItemStatus.Served,
+                    SentAt = createdAt
+                };
+                order.OrderDetails.Add(detail);
+                total += item.Price * qty;
+            }
+
+            order.Payments.Add(new Payment
+            {
+                Amount = total,
+                Method = inv.Method,
+                PaidAt = paidAt,
+                Reference = inv.Method == PaymentMethod.Transfer ? $"VIETQR_SEED_{inv.DaysAgo}" : null
+            });
+
+            db.Orders.Add(order);
+        }
+
+        await db.SaveChangesAsync();
+        logger.LogInformation($"Đã tạo {count} hóa đơn mẫu (đã thanh toán) để demo báo cáo.", invoices.Length);
     }
 }
