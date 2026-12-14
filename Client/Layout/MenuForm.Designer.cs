@@ -28,242 +28,242 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.pnlHeader = new System.Windows.Forms.Panel();
-            this.lblTitle = new System.Windows.Forms.Label();
-            this.pnlLeft = new System.Windows.Forms.Panel();
-            this.pnlCategory = new System.Windows.Forms.Panel();
-            this.btnMonAn = new System.Windows.Forms.Button();
-            this.btnMonUong = new System.Windows.Forms.Button();
-            this.flpMonAn = new System.Windows.Forms.FlowLayoutPanel();
-            this.flpMonUong = new System.Windows.Forms.FlowLayoutPanel();
-            this.pnlRight = new System.Windows.Forms.Panel();
-            this.lstOrderedItems = new System.Windows.Forms.ListBox();
-            this.pnlRightFooter = new System.Windows.Forms.Panel();
-            this.btnRemoveItem = new System.Windows.Forms.Button();
-            this.btnConfirm = new System.Windows.Forms.Button();
-            this.lblTotalPrice = new System.Windows.Forms.Label();
-            this.lblOrderedHeader = new System.Windows.Forms.Label();
-            this.pnlHeader.SuspendLayout();
-            this.pnlLeft.SuspendLayout();
-            this.pnlCategory.SuspendLayout();
-            this.pnlRight.SuspendLayout();
-            this.pnlRightFooter.SuspendLayout();
-            this.SuspendLayout();
+            pnlHeader = new Panel();
+            lblTitle = new Label();
+            pnlLeft = new Panel();
+            flpMonAn = new FlowLayoutPanel();
+            flpMonUong = new FlowLayoutPanel();
+            pnlCategory = new Panel();
+            btnMonAn = new Button();
+            btnMonUong = new Button();
+            pnlRight = new Panel();
+            lstOrderedItems = new ListBox();
+            pnlRightFooter = new Panel();
+            btnRemoveItem = new Button();
+            btnConfirm = new Button();
+            lblTotalPrice = new Label();
+            lblOrderedHeader = new Label();
+            pnlHeader.SuspendLayout();
+            pnlLeft.SuspendLayout();
+            pnlCategory.SuspendLayout();
+            pnlRight.SuspendLayout();
+            pnlRightFooter.SuspendLayout();
+            SuspendLayout();
             // 
             // pnlHeader
             // 
-            this.pnlHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(122)))), ((int)(((byte)(74)))), ((int)(((byte)(42)))));
-            this.pnlHeader.Controls.Add(this.lblTitle);
-            this.pnlHeader.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlHeader.Location = new System.Drawing.Point(0, 0);
-            this.pnlHeader.Name = "pnlHeader";
-            this.pnlHeader.Size = new System.Drawing.Size(960, 56);
-            this.pnlHeader.TabIndex = 0;
+            pnlHeader.BackColor = Color.FromArgb(122, 74, 42);
+            pnlHeader.Controls.Add(lblTitle);
+            pnlHeader.Dock = DockStyle.Top;
+            pnlHeader.Location = new Point(0, 0);
+            pnlHeader.Name = "pnlHeader";
+            pnlHeader.Size = new Size(960, 56);
+            pnlHeader.TabIndex = 0;
             // 
             // lblTitle
             // 
-            this.lblTitle.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold);
-            this.lblTitle.ForeColor = System.Drawing.Color.White;
-            this.lblTitle.Location = new System.Drawing.Point(0, 0);
-            this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(960, 56);
-            this.lblTitle.TabIndex = 0;
-            this.lblTitle.Text = "THỰC ĐƠN - BÀN 01";
-            this.lblTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            lblTitle.Dock = DockStyle.Fill;
+            lblTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+            lblTitle.ForeColor = Color.White;
+            lblTitle.Location = new Point(0, 0);
+            lblTitle.Name = "lblTitle";
+            lblTitle.Size = new Size(960, 56);
+            lblTitle.TabIndex = 0;
+            lblTitle.Text = "THỰC ĐƠN - BÀN 01";
+            lblTitle.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // pnlLeft
             // 
-            this.pnlLeft.BackColor = System.Drawing.Color.WhiteSmoke;
-            this.pnlLeft.Controls.Add(this.flpMonAn);
-            this.pnlLeft.Controls.Add(this.flpMonUong);
-            this.pnlLeft.Controls.Add(this.pnlCategory);
-            this.pnlLeft.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlLeft.Location = new System.Drawing.Point(0, 56);
-            this.pnlLeft.Name = "pnlLeft";
-            this.pnlLeft.Size = new System.Drawing.Size(660, 564);
-            this.pnlLeft.TabIndex = 1;
-            // 
-            // pnlCategory
-            // 
-            this.pnlCategory.BackColor = System.Drawing.Color.White;
-            this.pnlCategory.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlCategory.Controls.Add(this.btnMonAn);
-            this.pnlCategory.Controls.Add(this.btnMonUong);
-            this.pnlCategory.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlCategory.Location = new System.Drawing.Point(0, 0);
-            this.pnlCategory.Name = "pnlCategory";
-            this.pnlCategory.Size = new System.Drawing.Size(660, 50);
-            this.pnlCategory.TabIndex = 0;
-            // 
-            // btnMonAn
-            // 
-            this.btnMonAn.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(122)))), ((int)(((byte)(74)))), ((int)(((byte)(42)))));
-            this.btnMonAn.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnMonAn.FlatAppearance.BorderSize = 0;
-            this.btnMonAn.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnMonAn.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.btnMonAn.ForeColor = System.Drawing.Color.White;
-            this.btnMonAn.Location = new System.Drawing.Point(20, 7);
-            this.btnMonAn.Name = "btnMonAn";
-            this.btnMonAn.Size = new System.Drawing.Size(130, 34);
-            this.btnMonAn.TabIndex = 0;
-            this.btnMonAn.Text = "Món ăn";
-            this.btnMonAn.UseVisualStyleBackColor = false;
-            this.btnMonAn.Click += new System.EventHandler(this.btnMonAn_Click);
-            // 
-            // btnMonUong
-            // 
-            this.btnMonUong.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(224)))), ((int)(((byte)(218)))));
-            this.btnMonUong.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnMonUong.FlatAppearance.BorderSize = 0;
-            this.btnMonUong.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnMonUong.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.btnMonUong.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(82)))), ((int)(((byte)(46)))), ((int)(((byte)(24)))));
-            this.btnMonUong.Location = new System.Drawing.Point(160, 7);
-            this.btnMonUong.Name = "btnMonUong";
-            this.btnMonUong.Size = new System.Drawing.Size(130, 34);
-            this.btnMonUong.TabIndex = 1;
-            this.btnMonUong.Text = "Món uống";
-            this.btnMonUong.UseVisualStyleBackColor = false;
-            this.btnMonUong.Click += new System.EventHandler(this.btnMonUong_Click);
+            pnlLeft.BackColor = Color.WhiteSmoke;
+            pnlLeft.Controls.Add(flpMonAn);
+            pnlLeft.Controls.Add(flpMonUong);
+            pnlLeft.Controls.Add(pnlCategory);
+            pnlLeft.Dock = DockStyle.Fill;
+            pnlLeft.Location = new Point(0, 56);
+            pnlLeft.Name = "pnlLeft";
+            pnlLeft.Size = new Size(660, 564);
+            pnlLeft.TabIndex = 1;
             // 
             // flpMonAn
             // 
-            this.flpMonAn.AutoScroll = true;
-            this.flpMonAn.BackColor = System.Drawing.Color.WhiteSmoke;
-            this.flpMonAn.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.flpMonAn.Location = new System.Drawing.Point(0, 50);
-            this.flpMonAn.Name = "flpMonAn";
-            this.flpMonAn.Padding = new System.Windows.Forms.Padding(12);
-            this.flpMonAn.Size = new System.Drawing.Size(660, 514);
-            this.flpMonAn.TabIndex = 1;
+            flpMonAn.AutoScroll = true;
+            flpMonAn.BackColor = Color.WhiteSmoke;
+            flpMonAn.Dock = DockStyle.Fill;
+            flpMonAn.Location = new Point(0, 50);
+            flpMonAn.Name = "flpMonAn";
+            flpMonAn.Padding = new Padding(12);
+            flpMonAn.Size = new Size(660, 514);
+            flpMonAn.TabIndex = 1;
+            flpMonAn.Paint += flpMonAn_Paint;
             // 
             // flpMonUong
             // 
-            this.flpMonUong.AutoScroll = true;
-            this.flpMonUong.BackColor = System.Drawing.Color.WhiteSmoke;
-            this.flpMonUong.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.flpMonUong.Location = new System.Drawing.Point(0, 50);
-            this.flpMonUong.Name = "flpMonUong";
-            this.flpMonUong.Padding = new System.Windows.Forms.Padding(12);
-            this.flpMonUong.Size = new System.Drawing.Size(660, 514);
-            this.flpMonUong.TabIndex = 2;
-            this.flpMonUong.Visible = false;
+            flpMonUong.AutoScroll = true;
+            flpMonUong.BackColor = Color.WhiteSmoke;
+            flpMonUong.Dock = DockStyle.Fill;
+            flpMonUong.Location = new Point(0, 50);
+            flpMonUong.Name = "flpMonUong";
+            flpMonUong.Padding = new Padding(12);
+            flpMonUong.Size = new Size(660, 514);
+            flpMonUong.TabIndex = 2;
+            flpMonUong.Visible = false;
+            // 
+            // pnlCategory
+            // 
+            pnlCategory.BackColor = Color.White;
+            pnlCategory.BorderStyle = BorderStyle.FixedSingle;
+            pnlCategory.Controls.Add(btnMonAn);
+            pnlCategory.Controls.Add(btnMonUong);
+            pnlCategory.Dock = DockStyle.Top;
+            pnlCategory.Location = new Point(0, 0);
+            pnlCategory.Name = "pnlCategory";
+            pnlCategory.Size = new Size(660, 50);
+            pnlCategory.TabIndex = 0;
+            // 
+            // btnMonAn
+            // 
+            btnMonAn.BackColor = Color.FromArgb(122, 74, 42);
+            btnMonAn.Cursor = Cursors.Hand;
+            btnMonAn.FlatAppearance.BorderSize = 0;
+            btnMonAn.FlatStyle = FlatStyle.Flat;
+            btnMonAn.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnMonAn.ForeColor = Color.White;
+            btnMonAn.Location = new Point(20, 7);
+            btnMonAn.Name = "btnMonAn";
+            btnMonAn.Size = new Size(130, 34);
+            btnMonAn.TabIndex = 0;
+            btnMonAn.Text = "Món ăn";
+            btnMonAn.UseVisualStyleBackColor = false;
+            btnMonAn.Click += btnMonAn_Click;
+            // 
+            // btnMonUong
+            // 
+            btnMonUong.BackColor = Color.FromArgb(230, 224, 218);
+            btnMonUong.Cursor = Cursors.Hand;
+            btnMonUong.FlatAppearance.BorderSize = 0;
+            btnMonUong.FlatStyle = FlatStyle.Flat;
+            btnMonUong.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnMonUong.ForeColor = Color.FromArgb(82, 46, 24);
+            btnMonUong.Location = new Point(160, 7);
+            btnMonUong.Name = "btnMonUong";
+            btnMonUong.Size = new Size(130, 34);
+            btnMonUong.TabIndex = 1;
+            btnMonUong.Text = "Món uống";
+            btnMonUong.UseVisualStyleBackColor = false;
+            btnMonUong.Click += btnMonUong_Click;
             // 
             // pnlRight
             // 
-            this.pnlRight.BackColor = System.Drawing.Color.White;
-            this.pnlRight.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlRight.Controls.Add(this.lstOrderedItems);
-            this.pnlRight.Controls.Add(this.pnlRightFooter);
-            this.pnlRight.Controls.Add(this.lblOrderedHeader);
-            this.pnlRight.Dock = System.Windows.Forms.DockStyle.Right;
-            this.pnlRight.Location = new System.Drawing.Point(660, 56);
-            this.pnlRight.Name = "pnlRight";
-            this.pnlRight.Padding = new System.Windows.Forms.Padding(12, 12, 12, 20);
-            this.pnlRight.Size = new System.Drawing.Size(300, 564);
-            this.pnlRight.TabIndex = 2;
+            pnlRight.BackColor = Color.White;
+            pnlRight.BorderStyle = BorderStyle.FixedSingle;
+            pnlRight.Controls.Add(lstOrderedItems);
+            pnlRight.Controls.Add(pnlRightFooter);
+            pnlRight.Controls.Add(lblOrderedHeader);
+            pnlRight.Dock = DockStyle.Right;
+            pnlRight.Location = new Point(660, 56);
+            pnlRight.Name = "pnlRight";
+            pnlRight.Padding = new Padding(12, 12, 12, 20);
+            pnlRight.Size = new Size(300, 564);
+            pnlRight.TabIndex = 2;
             // 
             // lstOrderedItems
             // 
-            this.lstOrderedItems.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.lstOrderedItems.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lstOrderedItems.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.lstOrderedItems.FormattingEnabled = true;
-            this.lstOrderedItems.IntegralHeight = false;
-            this.lstOrderedItems.ItemHeight = 17;
-            this.lstOrderedItems.Location = new System.Drawing.Point(12, 48);
-            this.lstOrderedItems.Name = "lstOrderedItems";
-            this.lstOrderedItems.Size = new System.Drawing.Size(274, 348);
-            this.lstOrderedItems.TabIndex = 1;
-            this.lstOrderedItems.DoubleClick += new System.EventHandler(this.lstOrderedItems_DoubleClick);
+            lstOrderedItems.BorderStyle = BorderStyle.FixedSingle;
+            lstOrderedItems.Dock = DockStyle.Fill;
+            lstOrderedItems.Font = new Font("Segoe UI", 10F);
+            lstOrderedItems.FormattingEnabled = true;
+            lstOrderedItems.IntegralHeight = false;
+            lstOrderedItems.Location = new Point(12, 48);
+            lstOrderedItems.Name = "lstOrderedItems";
+            lstOrderedItems.Size = new Size(274, 348);
+            lstOrderedItems.TabIndex = 1;
+            lstOrderedItems.DoubleClick += lstOrderedItems_DoubleClick;
             // 
             // pnlRightFooter
             // 
-            this.pnlRightFooter.Controls.Add(this.btnRemoveItem);
-            this.pnlRightFooter.Controls.Add(this.btnConfirm);
-            this.pnlRightFooter.Controls.Add(this.lblTotalPrice);
-            this.pnlRightFooter.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlRightFooter.Location = new System.Drawing.Point(12, 396);
-            this.pnlRightFooter.Name = "pnlRightFooter";
-            this.pnlRightFooter.Size = new System.Drawing.Size(274, 146);
-            this.pnlRightFooter.TabIndex = 2;
+            pnlRightFooter.Controls.Add(btnRemoveItem);
+            pnlRightFooter.Controls.Add(btnConfirm);
+            pnlRightFooter.Controls.Add(lblTotalPrice);
+            pnlRightFooter.Dock = DockStyle.Bottom;
+            pnlRightFooter.Location = new Point(12, 396);
+            pnlRightFooter.Name = "pnlRightFooter";
+            pnlRightFooter.Size = new Size(274, 146);
+            pnlRightFooter.TabIndex = 2;
             // 
             // btnRemoveItem
             // 
-            this.btnRemoveItem.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(183)))), ((int)(((byte)(177)))));
-            this.btnRemoveItem.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnRemoveItem.FlatAppearance.BorderSize = 0;
-            this.btnRemoveItem.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRemoveItem.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.btnRemoveItem.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(120)))), ((int)(((byte)(40)))), ((int)(((byte)(31)))));
-            this.btnRemoveItem.Location = new System.Drawing.Point(0, 6);
-            this.btnRemoveItem.Name = "btnRemoveItem";
-            this.btnRemoveItem.Size = new System.Drawing.Size(274, 36);
-            this.btnRemoveItem.TabIndex = 0;
-            this.btnRemoveItem.Text = "Xóa món";
-            this.btnRemoveItem.UseVisualStyleBackColor = false;
-            this.btnRemoveItem.Click += new System.EventHandler(this.btnRemoveItem_Click);
+            btnRemoveItem.BackColor = Color.FromArgb(245, 183, 177);
+            btnRemoveItem.Cursor = Cursors.Hand;
+            btnRemoveItem.FlatAppearance.BorderSize = 0;
+            btnRemoveItem.FlatStyle = FlatStyle.Flat;
+            btnRemoveItem.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnRemoveItem.ForeColor = Color.FromArgb(120, 40, 31);
+            btnRemoveItem.Location = new Point(0, 6);
+            btnRemoveItem.Name = "btnRemoveItem";
+            btnRemoveItem.Size = new Size(274, 36);
+            btnRemoveItem.TabIndex = 0;
+            btnRemoveItem.Text = "Xóa món";
+            btnRemoveItem.UseVisualStyleBackColor = false;
+            btnRemoveItem.Click += btnRemoveItem_Click;
             // 
             // btnConfirm
             // 
-            this.btnConfirm.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(122)))), ((int)(((byte)(74)))), ((int)(((byte)(42)))));
-            this.btnConfirm.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnConfirm.FlatAppearance.BorderSize = 0;
-            this.btnConfirm.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnConfirm.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold);
-            this.btnConfirm.ForeColor = System.Drawing.Color.White;
-            this.btnConfirm.Location = new System.Drawing.Point(0, 88);
-            this.btnConfirm.Name = "btnConfirm";
-            this.btnConfirm.Size = new System.Drawing.Size(274, 42);
-            this.btnConfirm.TabIndex = 2;
-            this.btnConfirm.Text = "Xác nhận";
-            this.btnConfirm.UseVisualStyleBackColor = false;
-            this.btnConfirm.Click += new System.EventHandler(this.btnConfirm_Click);
+            btnConfirm.BackColor = Color.FromArgb(122, 74, 42);
+            btnConfirm.Cursor = Cursors.Hand;
+            btnConfirm.FlatAppearance.BorderSize = 0;
+            btnConfirm.FlatStyle = FlatStyle.Flat;
+            btnConfirm.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+            btnConfirm.ForeColor = Color.White;
+            btnConfirm.Location = new Point(0, 88);
+            btnConfirm.Name = "btnConfirm";
+            btnConfirm.Size = new Size(274, 42);
+            btnConfirm.TabIndex = 2;
+            btnConfirm.Text = "Xác nhận";
+            btnConfirm.UseVisualStyleBackColor = false;
+            btnConfirm.Click += btnConfirm_Click;
             // 
             // lblTotalPrice
             // 
-            this.lblTotalPrice.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
-            this.lblTotalPrice.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(57)))), ((int)(((byte)(43)))));
-            this.lblTotalPrice.Location = new System.Drawing.Point(0, 48);
-            this.lblTotalPrice.Name = "lblTotalPrice";
-            this.lblTotalPrice.Size = new System.Drawing.Size(274, 30);
-            this.lblTotalPrice.TabIndex = 1;
-            this.lblTotalPrice.Text = "Tổng tiền: 0 đ";
-            this.lblTotalPrice.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            lblTotalPrice.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            lblTotalPrice.ForeColor = Color.FromArgb(192, 57, 43);
+            lblTotalPrice.Location = new Point(0, 48);
+            lblTotalPrice.Name = "lblTotalPrice";
+            lblTotalPrice.Size = new Size(274, 30);
+            lblTotalPrice.TabIndex = 1;
+            lblTotalPrice.Text = "Tổng tiền: 0 đ";
+            lblTotalPrice.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // lblOrderedHeader
             // 
-            this.lblOrderedHeader.Dock = System.Windows.Forms.DockStyle.Top;
-            this.lblOrderedHeader.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
-            this.lblOrderedHeader.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(82)))), ((int)(((byte)(46)))), ((int)(((byte)(24)))));
-            this.lblOrderedHeader.Location = new System.Drawing.Point(12, 12);
-            this.lblOrderedHeader.Name = "lblOrderedHeader";
-            this.lblOrderedHeader.Size = new System.Drawing.Size(274, 36);
-            this.lblOrderedHeader.TabIndex = 0;
-            this.lblOrderedHeader.Text = "MÓN ĐÃ ĐẶT";
-            this.lblOrderedHeader.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            lblOrderedHeader.Dock = DockStyle.Top;
+            lblOrderedHeader.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            lblOrderedHeader.ForeColor = Color.FromArgb(82, 46, 24);
+            lblOrderedHeader.Location = new Point(12, 12);
+            lblOrderedHeader.Name = "lblOrderedHeader";
+            lblOrderedHeader.Size = new Size(274, 36);
+            lblOrderedHeader.TabIndex = 0;
+            lblOrderedHeader.Text = "MÓN ĐÃ ĐẶT";
+            lblOrderedHeader.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // MenuForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.WhiteSmoke;
-            this.ClientSize = new System.Drawing.Size(960, 620);
-            this.Controls.Add(this.pnlLeft);
-            this.Controls.Add(this.pnlRight);
-            this.Controls.Add(this.pnlHeader);
-            this.MinimumSize = new System.Drawing.Size(800, 500);
-            this.Name = "MenuForm";
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Thực đơn chọn món";
-            this.pnlHeader.ResumeLayout(false);
-            this.pnlLeft.ResumeLayout(false);
-            this.pnlCategory.ResumeLayout(false);
-            this.pnlRight.ResumeLayout(false);
-            this.pnlRightFooter.ResumeLayout(false);
-            this.ResumeLayout(false);
+            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.WhiteSmoke;
+            ClientSize = new Size(960, 620);
+            Controls.Add(pnlLeft);
+            Controls.Add(pnlRight);
+            Controls.Add(pnlHeader);
+            MinimumSize = new Size(800, 500);
+            Name = "MenuForm";
+            StartPosition = FormStartPosition.CenterParent;
+            Text = "Thực đơn chọn món";
+            pnlHeader.ResumeLayout(false);
+            pnlLeft.ResumeLayout(false);
+            pnlCategory.ResumeLayout(false);
+            pnlRight.ResumeLayout(false);
+            pnlRightFooter.ResumeLayout(false);
+            ResumeLayout(false);
         }
 
         #endregion

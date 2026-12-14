@@ -340,11 +340,33 @@ namespace Client.Layout
                 return;
             }
 
-            MessageBox.Show(
-                $"Đã xác nhận gọi {lstOrderedItems.Items.Count} món cho {TableName}.\n{lblTotalPrice.Text}",
-                "Xác nhận thành công",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            int diemCongThem = (int)(_totalPrice / 10000m);
+            string email = MainForm.EmailHienTai;
+
+            if (!string.IsNullOrWhiteSpace(email))
+            {
+                int diemHienCo = MainForm.DanhSachDiemKhach.TryGetValue(email, out int currentPts) ? currentPts : 0;
+                int tongDiemMoi = diemHienCo + diemCongThem;
+                MainForm.DanhSachDiemKhach[email] = tongDiemMoi;
+
+                MessageBox.Show(
+                    $"Thanh toán thành công {lstOrderedItems.Items.Count} món cho {TableName}.\n" +
+                    $"{lblTotalPrice.Text}\n\n" +
+                    $"Email tích điểm: {email}\n" +
+                    $"Số điểm vừa cộng thêm: +{diemCongThem} điểm\n" +
+                    $"Tổng điểm tích lũy mới: {tongDiemMoi} điểm",
+                    "Thanh toán thành công",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            else
+            {
+                MessageBox.Show(
+                    $"Thanh toán thành công {lstOrderedItems.Items.Count} món cho {TableName}.\n{lblTotalPrice.Text}",
+                    "Thanh toán thành công",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
 
             DialogResult = DialogResult.OK;
             Close();
@@ -367,6 +389,11 @@ namespace Client.Layout
             }
 
             return decimal.TryParse(digits.ToString(), out decimal value) ? value : 0m;
+        }
+
+        private void flpMonAn_Paint(object sender, PaintEventArgs e)
+        {
+
         }
     }
 }

@@ -118,9 +118,22 @@ namespace project_qlqa
 
                 if (result.Ok)
                 {
+                    if (MainForm.MapTaiKhoanEmail.TryGetValue(user, out string? email) && !string.IsNullOrWhiteSpace(email))
+                    {
+                        MainForm.EmailHienTai = email;
+                    }
+                    else
+                    {
+                        MainForm.EmailHienTai = user;
+                        if (!MainForm.DanhSachDiemKhach.ContainsKey(MainForm.EmailHienTai))
+                        {
+                            MainForm.DanhSachDiemKhach[MainForm.EmailHienTai] = 0;
+                        }
+                    }
+
                     MessageBox.Show("Đăng nhập thành công");
 
-                    MainForm frm = new MainForm();
+                    MainForm frm = new MainForm(user);
                     frm.FormClosed += (s, args) =>
                     {
                         // Nếu MainForm đóng mà không phải do đăng xuất (login form đang ẩn) thì thoát app

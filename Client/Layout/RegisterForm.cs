@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 using Client.LayoutLogics.Auth;
@@ -88,6 +89,13 @@ namespace Client.Layout
                 return;
             }
 
+            if (!string.IsNullOrEmpty(email) &&
+                MainForm.MapTaiKhoanEmail.Values.Any(existingEmail => string.Equals(existingEmail, email, StringComparison.OrdinalIgnoreCase)))
+            {
+                MessageBox.Show("Email này đã được sử dụng để đăng ký tài khoản.");
+                return;
+            }
+
             btnRegister.Enabled = false;
             try
             {
@@ -97,6 +105,12 @@ namespace Client.Layout
 
                 if (ok)
                 {
+                    if (!string.IsNullOrEmpty(email))
+                    {
+                        MainForm.MapTaiKhoanEmail[username] = email;
+                        MainForm.DanhSachDiemKhach[email] = 0;
+                    }
+
                     MessageBox.Show("Tạo tài khoản thành công.");
 
                     main loginForm = new main();

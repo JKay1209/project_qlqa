@@ -11,7 +11,7 @@ namespace Client
         {
             ApplicationConfiguration.Initialize();
 
-            //Application.Run(new main());
+            Application.Run(new main());
            
 
 
