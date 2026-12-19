@@ -1,6 +1,5 @@
 using Client.Layout;
 using Client.Network.Socket;
-using project_qlqa;
 
 namespace Client
 {

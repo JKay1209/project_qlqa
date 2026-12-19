@@ -146,6 +146,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackgroundImageLayout = ImageLayout.Zoom;
             ClientSize = new Size(848, 556);
+            Controls.Add(btnSimulation);
             Controls.Add(lblStockAlert);
             Controls.Add(pnlMain);
             DoubleBuffered = true;
@@ -166,5 +167,11 @@
         private Button btnLoyalty;
         private Button btnLogout;
         private Label lblStockAlert;
+        private Button btnTable;
+        private Button btnOrder;
+        private Button btnRegisterAccount;
+        private Button btnMenu;
+        private Button btnLogout;
+        private Button btnSimulation;
     }
 }

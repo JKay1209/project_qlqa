@@ -1,4 +1,4 @@
-﻿namespace project_qlqa
+﻿namespace Client
 {
     partial class main
     {

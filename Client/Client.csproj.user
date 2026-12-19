@@ -25,6 +25,9 @@
     <Compile Update="Layout\ResetPasswordForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Update="Layout\Simulation\SimulationForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Update="Layout\TableSelectionForm.cs">
       <SubType>Form</SubType>
     </Compile>

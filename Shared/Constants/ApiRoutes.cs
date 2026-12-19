@@ -35,4 +35,8 @@ public static class ApiRoutes
     public const string InventorySuppliers = Inventory + "/suppliers";
     public const string InventoryMovements = Inventory + "/movements";
 
+    // ==================== Mô phỏng what-if ====================
+    public const string Simulation = "/api/simulation";
+    public const string SimulationBaseline = Simulation + "/baseline";
+
 }
