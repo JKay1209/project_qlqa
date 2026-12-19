@@ -60,6 +60,7 @@ namespace Client.Layout
             string normalized = string.IsNullOrWhiteSpace(tableName) ? "Bàn 01" : tableName.Trim();
             TableName = normalized;
             lblTitle.Text = $"THỰC ĐƠN - {normalized.ToUpper()}";
+            Text = $"Thực đơn - {normalized}";
         }
 
         private void btnMonAn_Click(object sender, EventArgs e)

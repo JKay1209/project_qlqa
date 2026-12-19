@@ -32,6 +32,9 @@
             pictureBox1 = new PictureBox();
             pnlHeader = new Panel();
             lblTitle = new Label();
+            pnlFooter = new Panel();
+            btnCheDoGop = new Button();
+            btnXacNhanGop = new Button();
             flpTables = new FlowLayoutPanel();
             pnlTable1 = new Panel();
             picTable1 = new PictureBox();
@@ -71,6 +74,7 @@
             lblTable12 = new Label();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             pnlHeader.SuspendLayout();
+            pnlFooter.SuspendLayout();
             flpTables.SuspendLayout();
             pnlTable1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picTable1).BeginInit();
@@ -135,6 +139,52 @@
             lblTitle.TabIndex = 0;
             lblTitle.Text = "SƠ ĐỒ BÀN ĂN";
             lblTitle.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // pnlFooter
+            // 
+            pnlFooter.BackColor = Color.FromArgb(238, 228, 214);
+            pnlFooter.Controls.Add(btnCheDoGop);
+            pnlFooter.Controls.Add(btnXacNhanGop);
+            pnlFooter.Dock = DockStyle.Bottom;
+            pnlFooter.Location = new Point(0, 343);
+            pnlFooter.Margin = new Padding(2, 1, 2, 1);
+            pnlFooter.Name = "pnlFooter";
+            pnlFooter.Padding = new Padding(12, 7, 12, 7);
+            pnlFooter.Size = new Size(490, 46);
+            pnlFooter.TabIndex = 3;
+            // 
+            // btnCheDoGop
+            // 
+            btnCheDoGop.BackColor = Color.FromArgb(122, 74, 42);
+            btnCheDoGop.Cursor = Cursors.Hand;
+            btnCheDoGop.FlatAppearance.BorderSize = 0;
+            btnCheDoGop.FlatStyle = FlatStyle.Flat;
+            btnCheDoGop.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnCheDoGop.ForeColor = Color.White;
+            btnCheDoGop.Location = new Point(12, 7);
+            btnCheDoGop.Name = "btnCheDoGop";
+            btnCheDoGop.Size = new Size(115, 32);
+            btnCheDoGop.TabIndex = 0;
+            btnCheDoGop.Text = "Gộp bàn";
+            btnCheDoGop.UseVisualStyleBackColor = false;
+            btnCheDoGop.Click += btnCheDoGop_Click;
+            // 
+            // btnXacNhanGop
+            // 
+            btnXacNhanGop.BackColor = Color.SeaGreen;
+            btnXacNhanGop.Cursor = Cursors.Hand;
+            btnXacNhanGop.Enabled = false;
+            btnXacNhanGop.FlatAppearance.BorderSize = 0;
+            btnXacNhanGop.FlatStyle = FlatStyle.Flat;
+            btnXacNhanGop.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnXacNhanGop.ForeColor = Color.White;
+            btnXacNhanGop.Location = new Point(137, 7);
+            btnXacNhanGop.Name = "btnXacNhanGop";
+            btnXacNhanGop.Size = new Size(135, 32);
+            btnXacNhanGop.TabIndex = 1;
+            btnXacNhanGop.Text = "Xác nhận gộp";
+            btnXacNhanGop.UseVisualStyleBackColor = false;
+            btnXacNhanGop.Click += btnXacNhanGop_Click;
             // 
             // flpTables
             // 
@@ -742,8 +792,9 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(248, 241, 231);
             BackgroundImageLayout = ImageLayout.Stretch;
-            ClientSize = new Size(490, 343);
+            ClientSize = new Size(490, 389);
             Controls.Add(flpTables);
+            Controls.Add(pnlFooter);
             Controls.Add(pnlHeader);
             Controls.Add(pictureBox1);
             Margin = new Padding(2, 1, 2, 1);
@@ -753,6 +804,7 @@
             Text = "Sơ đồ bàn ăn";
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
             pnlHeader.ResumeLayout(false);
+            pnlFooter.ResumeLayout(false);
             flpTables.ResumeLayout(false);
             pnlTable1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)picTable1).EndInit();
@@ -786,6 +838,9 @@
         private PictureBox pictureBox1;
         private Panel pnlHeader;
         private Label lblTitle;
+        private Panel pnlFooter;
+        private Button btnCheDoGop;
+        private Button btnXacNhanGop;
         private FlowLayoutPanel flpTables;
         private Panel pnlTable1;
         private PictureBox picTable1;
