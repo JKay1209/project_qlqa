@@ -387,8 +387,23 @@ public class TcpSocketServer(
             {
                 try
                 {
+                    // Task 27: giới hạn thời gian xử lý một lệnh
+                    using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                    if (_opt.RouteTimeoutSeconds > 0)
+                        timeout.CancelAfter(TimeSpan.FromSeconds(_opt.RouteTimeoutSeconds));
+
                     // Vẫn xử lý kể cả khi client vừa rớt: order đã tới Server thì phải được ghi
-                    await router.RouteAsync(session, line, Post, ct);
+                    await router.RouteAsync(session, line, Post, timeout.Token);
+                }
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+                {
+                    // Quá thời gian (không phải do Server đang tắt): báo RETRY để client gửi lại sau
+                    logger.LogWarning("Xử lý lệnh từ client #{Id} quá {Seconds}s, đã hủy.",
+                        session.Id, _opt.RouteTimeoutSeconds);
+
+                    string[] parts = line.Split(Protocol.Separator, 3);
+                    if (parts.Length == 3 && Guid.TryParseExact(parts[1], "N", out var id))
+                        Post(new Outbound($"{Protocol.Retry}|{id:N}", TargetId: session.Id));
                 }
                 catch (Exception ex) when (!ct.IsCancellationRequested)
                 {

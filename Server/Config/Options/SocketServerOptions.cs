@@ -45,6 +45,11 @@ public class SocketServerOptions
     public int IdleTimeoutSeconds { get; set; } = 15;       // 0 = tắt dọn zombie
     public int IdleSweepSeconds { get; set; } = 1;          // chu kỳ quét zombie
 
+
+    // ---- Giới hạn thời gian xử lý lệnh (Task 27) ----
+    // Một lệnh xử lý quá số giây này (CSDL treo...) thì bị hủy để worker không kẹt. 0 = tắt.
+    public int RouteTimeoutSeconds { get; set; } = 10;
+
     public void Validate()
     {
         if (Port is < 1 or > 65535)
@@ -65,5 +70,7 @@ public class SocketServerOptions
             throw new InvalidOperationException("SocketServer:IdleTimeoutSeconds phải >= 0 (0 = tắt).");
         if (IdleTimeoutSeconds > 0 && IdleSweepSeconds < 1)
             throw new InvalidOperationException("SocketServer:IdleSweepSeconds phải >= 1.");
+        if (RouteTimeoutSeconds < 0)
+            throw new InvalidOperationException("SocketServer:RouteTimeoutSeconds phải >= 0 (0 = tắt).");
     }
 }
