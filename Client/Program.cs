@@ -10,6 +10,10 @@ namespace Client
         {
             ApplicationConfiguration.Initialize();
 
+            Application.Run(new main());
+           
+
+
             try
             {
                 SocketManager.StartAuto();   // tự tìm Server bằng UDP, rồi kết nối TCP + auto reconnect

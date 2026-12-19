@@ -18,16 +18,21 @@ namespace Client.Layout
     public partial class MainForm : Form
     {
         private readonly InventoryLogic _stockLogic = new();
+        public static string EmailHienTai = "";
+        public static Dictionary<string, string> MapTaiKhoanEmail = new Dictionary<string, string>();
+        public static Dictionary<string, int> DanhSachDiemKhach = new Dictionary<string, int>();
 
-        public MainForm()
+        public MainForm() : this(string.Empty)
+        {
+        }
+
+        public MainForm(string tenDangNhap)
         {
             InitializeComponent();
-            lblWelcome.Text = "Xin chào, " + SessionManager.DisplayName;
-            btnRegisterAccount.Visible = SessionManager.Role == UserRole.Admin;   // ẩn với người khác
-            btnIncomeReport.Visible = IncomeReportLogic.CanView(SessionManager.Role);
-            btnInventory.Visible = InventoryLogic.CanView(SessionManager.Role);
-            btnSimulation.Visible = SimulationLogic.CanView(SessionManager.Role);
-            if (btnInventory.Visible)
+            lblWelcome.Text = string.IsNullOrWhiteSpace(tenDangNhap)
+                ? "Xin chào, Quản trị viên"
+                : "Xin chào, " + tenDangNhap.Trim();
+            if (InventoryLogic.CanView(SessionManager.Role))
             {
                 // Nhận cảnh báo ở bất kỳ màn hình nào, không cần mở form kho
                 _stockLogic.Alerted += e =>
@@ -45,21 +50,39 @@ namespace Client.Layout
 
         }
 
-
-        private void btnRegisterAccount_Click(object sender, EventArgs e)
-        {
-            using var form = new RegisterForm();
-            form.ShowDialog(this);  // dialog: Admin tạo xong quay lại MainForm
-        }
-
         private async void btnLogout_Click(object sender, EventArgs e)
         {
+            var confirm = MessageBox.Show(
+                "Bạn có chắc chắn muốn đăng xuất?",
+                "Xác nhận đăng xuất",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (confirm != DialogResult.Yes)
+                return;
+
             btnLogout.Enabled = false;
             await new AuthLogic().LogoutAsync();
+            EmailHienTai = "";
 
             var login = Application.OpenForms.OfType<main>().FirstOrDefault();
-            if (login is null) { login = new main(); login.Show(); }
-            else { login.ResetForm(); login.Show(); login.Activate(); }
+            foreach (Form openForm in Application.OpenForms.Cast<Form>().ToList())
+            {
+                if (openForm != this && openForm != login)
+                    openForm.Close();
+            }
+
+            if (login is null)
+            {
+                login = new main();
+                login.Show();
+            }
+            else
+            {
+                login.ResetForm();
+                login.Show();
+                login.Activate();
+            }
 
             Close();
         }
@@ -67,28 +90,31 @@ namespace Client.Layout
         private void btnSelectTable_Click(object sender, EventArgs e)
         {
             this.Hide();
-            TableSelectionForm table_selection = new TableSelectionForm();
-            table_selection.Show();
-            table_selection.FormClosed += (s, args) => this.Close();
+            using (var tableSelection = new TableSelectionForm())
+            {
+                tableSelection.ShowDialog(this);
+            }
+            this.Show();
         }
 
-        private void btnIncomeReport_Click(object sender, EventArgs e)
+        private void btnMenu_Click(object sender, EventArgs e)
         {
-            IncomeReport.IncomeReportForm income_report = new IncomeReport.IncomeReportForm();
-            income_report.ShowDialog(this);
+            this.Hide();
+            using (var menuForm = new MenuForm())
+            {
+                menuForm.ShowDialog(this);
+            }
+            this.Show();
         }
 
-        private void btnInventory_Click(object sender, EventArgs e)
+        private void btnLoyalty_Click(object sender, EventArgs e)
         {
-            lblStockAlert.Text = "";
-            Inventory.InventoryForm iventory_form = new InventoryForm();
-            iventory_form.ShowDialog(this);
-        }
-
-        private void btnSimulation_Click(object sender, EventArgs e)
-        {
-            Simulation.SimulationForm simulation_form = new SimulationForm();
-            simulation_form.ShowDialog(this);
+            this.Hide();
+            using (var tichDiemForm = new TichDiemForm())
+            {
+                tichDiemForm.ShowDialog(this);
+            }
+            this.Show();
         }
     }
 }
