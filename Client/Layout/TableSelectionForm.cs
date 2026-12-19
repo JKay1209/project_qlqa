@@ -1,12 +1,24 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace Client.Layout
 {
     public partial class TableSelectionForm : Form
     {
+        private const int MaxMergeTables = 4;
+        private const int MinMergeTables = 2;
+        private const int GridColumns = 4;
+
+        private static readonly Color DefaultTableCardBackColor = Color.FromArgb(255, 250, 242);
+        private static readonly Color SelectedTableCardBackColor = Color.FromArgb(255, 238, 210);
+        private static readonly Color DefaultMergeButtonBackColor = Color.FromArgb(122, 74, 42);
+
+        private readonly List<int> _selectedMergeTables = new List<int>();
+        private bool _isMergeMode;
         private Image _placeholderTableImage;
 
         /// <summary>
@@ -41,6 +53,7 @@ namespace Client.Layout
             if (pnlCard != null)
             {
                 pnlCard.Cursor = cursor;
+                pnlCard.BackColor = DefaultTableCardBackColor;
             }
 
             if (picTable != null)
@@ -112,6 +125,12 @@ namespace Client.Layout
             }
 
             Label lblTable = FindControl<Label>($"lblTable{tableNumber}");
+            if (_isMergeMode)
+            {
+                HandleMergeTableClick(tableNumber, lblTable);
+                return;
+            }
+
             bool isOccupied = lblTable != null && lblTable.ForeColor == Color.Red;
 
             if (isOccupied)
@@ -125,6 +144,192 @@ namespace Client.Layout
             }
 
             OpenMenuForTable(tableNumber);
+        }
+
+        private void btnCheDoGop_Click(object sender, EventArgs e)
+        {
+            if (_isMergeMode)
+            {
+                ExitMergeMode(restoreSelectedToAvailable: true);
+            }
+            else
+            {
+                _isMergeMode = true;
+                _selectedMergeTables.Clear();
+                btnCheDoGop.Text = "Hủy gộp";
+                btnCheDoGop.BackColor = Color.DarkOrange;
+                UpdateMergeConfirmButton();
+            }
+        }
+
+        private void btnXacNhanGop_Click(object sender, EventArgs e)
+        {
+            if (_selectedMergeTables.Count < MinMergeTables || _selectedMergeTables.Count > MaxMergeTables)
+            {
+                return;
+            }
+
+            List<int> sortedTables = _selectedMergeTables.OrderBy(id => id).ToList();
+            string groupName = $"Bàn {string.Join(" + ", sortedTables.Select(id => $"{id:00}"))}";
+
+            foreach (int tableId in sortedTables)
+            {
+                SetTableStatus(tableId, isOccupied: true);
+            }
+
+            ExitMergeMode(restoreSelectedToAvailable: false);
+
+            SelectedTableNumber = sortedTables[0];
+            using (MenuForm menuForm = new MenuForm(groupName))
+            {
+                menuForm.ShowDialog(this);
+            }
+        }
+
+        private void HandleMergeTableClick(int tableNumber, Label lblTable)
+        {
+            bool isOccupied = lblTable != null && lblTable.ForeColor == Color.Red;
+            if (isOccupied)
+            {
+                MessageBox.Show(
+                    "Bàn này đang có khách, không thể chọn để gộp!",
+                    "Thông báo",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (_selectedMergeTables.Contains(tableNumber))
+            {
+                if (!IsConnectedAfterRemoval(tableNumber))
+                {
+                    MessageBox.Show(
+                        "Không thể bỏ chọn bàn này vì sẽ làm đứt chuỗi bàn liền kề!",
+                        "Thông báo",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return;
+                }
+
+                _selectedMergeTables.Remove(tableNumber);
+                SetTableMergeSelected(tableNumber, isSelected: false);
+                UpdateMergeConfirmButton();
+                return;
+            }
+
+            if (_selectedMergeTables.Count >= MaxMergeTables)
+            {
+                MessageBox.Show(
+                    "Chỉ được chọn tối đa 4 bàn để gộp!",
+                    "Thông báo",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (_selectedMergeTables.Count > 0 && !IsAdjacentToAnySelected(tableNumber))
+            {
+                MessageBox.Show(
+                    "Vui lòng chọn bàn liền kề với bàn đã chọn!",
+                    "Thông báo",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            _selectedMergeTables.Add(tableNumber);
+            SetTableMergeSelected(tableNumber, isSelected: true);
+            UpdateMergeConfirmButton();
+        }
+
+        private bool IsAdjacentToAnySelected(int tableNumber)
+        {
+            foreach (int selectedId in _selectedMergeTables)
+            {
+                if (AreAdjacent(selectedId, tableNumber))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool IsConnectedAfterRemoval(int tableToRemove)
+        {
+            List<int> remaining = _selectedMergeTables.Where(id => id != tableToRemove).ToList();
+            if (remaining.Count <= 1)
+            {
+                return true;
+            }
+
+            HashSet<int> visited = new HashSet<int>();
+            Queue<int> queue = new Queue<int>();
+            queue.Enqueue(remaining[0]);
+            visited.Add(remaining[0]);
+
+            while (queue.Count > 0)
+            {
+                int current = queue.Dequeue();
+                foreach (int candidate in remaining)
+                {
+                    if (!visited.Contains(candidate) && AreAdjacent(current, candidate))
+                    {
+                        visited.Add(candidate);
+                        queue.Enqueue(candidate);
+                    }
+                }
+            }
+
+            return visited.Count == remaining.Count;
+        }
+
+        private static bool AreAdjacent(int id1, int id2)
+        {
+            int r1 = (id1 - 1) / GridColumns;
+            int c1 = (id1 - 1) % GridColumns;
+            int r2 = (id2 - 1) / GridColumns;
+            int c2 = (id2 - 1) % GridColumns;
+            return Math.Abs(r1 - r2) + Math.Abs(c1 - c2) == 1;
+        }
+
+        private void SetTableMergeSelected(int tableNumber, bool isSelected)
+        {
+            Panel pnlCard = FindControl<Panel>($"pnlTable{tableNumber}");
+            Label lblTable = FindControl<Label>($"lblTable{tableNumber}");
+
+            if (pnlCard != null)
+            {
+                pnlCard.BackColor = isSelected ? SelectedTableCardBackColor : DefaultTableCardBackColor;
+            }
+
+            if (lblTable != null)
+            {
+                lblTable.ForeColor = isSelected ? Color.Orange : Color.Green;
+            }
+        }
+
+        private void ExitMergeMode(bool restoreSelectedToAvailable)
+        {
+            if (restoreSelectedToAvailable)
+            {
+                foreach (int tableId in _selectedMergeTables)
+                {
+                    SetTableMergeSelected(tableId, isSelected: false);
+                }
+            }
+
+            _selectedMergeTables.Clear();
+            _isMergeMode = false;
+            btnCheDoGop.Text = "Gộp bàn";
+            btnCheDoGop.BackColor = DefaultMergeButtonBackColor;
+            UpdateMergeConfirmButton();
+        }
+
+        private void UpdateMergeConfirmButton()
+        {
+            btnXacNhanGop.Enabled = _selectedMergeTables.Count >= MinMergeTables
+                && _selectedMergeTables.Count <= MaxMergeTables;
         }
 
         private T FindControl<T>(string name) where T : Control
