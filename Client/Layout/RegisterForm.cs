@@ -116,12 +116,7 @@ namespace Client.Layout
                     }
 
                     MessageBox.Show("Tạo tài khoản thành công.");
-
-                    main loginForm = new main();
-
-                    loginForm.Show();
-
-                    this.Hide();
+                    Close();   // quay lại form đã mở nó (đăng nhập hoặc MainForm)
                 }
                 else
                 {
