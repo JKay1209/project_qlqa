@@ -51,6 +51,11 @@ namespace Client.Layout
                 new("Khách hàng",            UserRole.Customer),
             };
 
+            // Khớp Server: chỉ Admin đã đăng nhập được chọn vai trò; người khác chỉ được Khách hàng
+            bool isAdmin = SessionManager.IsLoggedIn && SessionManager.Role == UserRole.Admin;
+            if (!isAdmin)
+                roles = roles.Where(r => r.Value == UserRole.Customer).ToList();
+
             cmbRole.DisplayMember = nameof(RoleItem.Text);
             cmbRole.ValueMember = nameof(RoleItem.Value);
             cmbRole.DataSource = roles;
