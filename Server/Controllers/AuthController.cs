@@ -71,6 +71,11 @@ public class AuthController(AuthService auth) : ControllerBase
         if (error is not null)
             return BadRequest(new ErrorResponse(error));
 
+        // Chỉ Admin đang đăng nhập mới được chọn vai trò; người lạ chỉ được đăng ký Waiter
+        if (!User.IsInRole("Admin") && request.Role != UserRole.Waiter)
+            return StatusCode(StatusCodes.Status403Forbidden,
+                new ErrorResponse("Chỉ Admin mới được tạo tài khoản với vai trò này."));
+
         var (user, code) = await auth.RegisterAsync(request, ct);
 
         return code switch
