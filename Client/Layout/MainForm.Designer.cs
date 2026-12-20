@@ -170,8 +170,6 @@
         private Button btnTable;
         private Button btnOrder;
         private Button btnRegisterAccount;
-        private Button btnMenu;
-        private Button btnLogout;
         private Button btnSimulation;
     }
 }
