@@ -1,5 +1,8 @@
-﻿using Client.Layout.Inventory;
+﻿using Client.Layout.Auth;
+using Client.Layout.Inventory;
+using Client.Layout.Menu;
 using Client.Layout.Simulation;
+using Client.Layout.Table;
 using Client.LayoutLogics.Auth;
 using Client.LayoutLogics.IncomeReport;
 using Client.LayoutLogics.Inventory;
@@ -65,7 +68,7 @@ namespace Client.Layout
             await new AuthLogic().LogoutAsync();
             EmailHienTai = "";
 
-            var login = Application.OpenForms.OfType<main>().FirstOrDefault();
+            var login = Application.OpenForms.OfType<LoginForm>().FirstOrDefault();
             foreach (Form openForm in Application.OpenForms.Cast<Form>().ToList())
             {
                 if (openForm != this && openForm != login)
@@ -74,7 +77,7 @@ namespace Client.Layout
 
             if (login is null)
             {
-                login = new main();
+                login = new LoginForm();
                 login.Show();
             }
             else

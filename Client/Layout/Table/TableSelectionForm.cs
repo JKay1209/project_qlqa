@@ -1,11 +1,12 @@
-﻿using System;
+﻿using Client.Layout.Menu;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace Client.Layout
+namespace Client.Layout.Table
 {
     public partial class TableSelectionForm : Form
     {

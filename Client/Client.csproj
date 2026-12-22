@@ -160,7 +160,6 @@
     <None Update="MenuImages\tom_nuong_muoi_ot.jpg">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <Folder Include="Layout\Auth\" />
   </ItemGroup>
 
 </Project>

@@ -14,7 +14,7 @@ using Client.LayoutLogics.Auth;
 
 
 
-namespace Client.Layout
+namespace Client.Layout.Auth
 {
     public partial class RegisterForm : Form
     {
@@ -130,7 +130,7 @@ namespace Client.Layout
         }
         private void lnkLogin_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            main loginForm = new main();
+            LoginForm loginForm = new LoginForm();
 
             this.Close();
         }

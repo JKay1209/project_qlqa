@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Compile Update="Layout\ForgotPasswordForm.cs">
+    <Compile Update="Layout\Auth\ForgotPasswordForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Update="Layout\IncomeReport\IncomeReport.cs">
@@ -10,31 +10,34 @@
     <Compile Update="Layout\Inventory\InventoryForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Update="Layout\Kitchen\KitchenForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Update="Layout\MainForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Update="Layout\MainLayout.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="Layout\MenuForm.cs">
+    <Compile Update="Layout\Auth\RegisterForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="Layout\RegisterForm.cs">
+    <Compile Update="Layout\Auth\ResetPasswordForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="Layout\ResetPasswordForm.cs">
+    <Compile Update="Layout\Menu\MenuForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Update="Layout\Simulation\SimulationForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="Layout\TableSelectionForm.cs">
+    <Compile Update="Layout\Table\TableSelectionForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Update="Layout\TichDiemForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="main.cs">
+    <Compile Update="Layout\Auth\LoginForm.cs">
       <SubType>Form</SubType>
     </Compile>
   </ItemGroup>

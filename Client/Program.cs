@@ -1,4 +1,4 @@
-using Client.Layout;
+using Client.Layout.Auth;
 using Client.Network.Socket;
 
 namespace Client
@@ -9,10 +9,6 @@ namespace Client
         static void Main()
         {
             ApplicationConfiguration.Initialize();
-
-            Application.Run(new main());
-           
-
 
             try
             {
@@ -25,7 +21,7 @@ namespace Client
             }
             try
             {
-                Application.Run(new main());
+                Application.Run(new LoginForm());
             }
             finally
             {

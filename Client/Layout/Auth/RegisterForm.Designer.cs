@@ -1,4 +1,4 @@
-﻿namespace Client.Layout
+﻿namespace Client.Layout.Auth
 {
     partial class RegisterForm
     {
