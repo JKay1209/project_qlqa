@@ -8,7 +8,7 @@ using System.Net.Mail;
 using System.Text;
 using System.Windows.Forms;
 
-namespace Client.Layout
+namespace Client.Layout.Auth
 {
     public partial class ForgotPasswordForm : Form
     {

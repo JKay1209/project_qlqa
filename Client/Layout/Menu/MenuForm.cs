@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using System.Windows.Forms;
 
-namespace Client.Layout
+namespace Client.Layout.Menu
 {
     public partial class MenuForm : Form
     {

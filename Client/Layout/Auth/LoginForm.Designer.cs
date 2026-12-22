@@ -1,6 +1,6 @@
-﻿namespace Client
+﻿namespace Client.Layout.Auth
 {
-    partial class main
+    partial class LoginForm
     {
         /// <summary>
         ///  Required designer variable.
@@ -28,7 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(main));
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(LoginForm));
             panelLogin = new Panel();
             lblSubTitle = new Label();
             linkForgot = new LinkLabel();

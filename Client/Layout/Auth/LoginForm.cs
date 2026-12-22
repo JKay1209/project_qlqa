@@ -6,12 +6,12 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace Client
+namespace Client.Layout.Auth
 {
-    public partial class main : Form
+    public partial class LoginForm : Form
     {
         private readonly AuthLogic _authLogic = new();
-        public main()
+        public LoginForm()
         {
             InitializeComponent();
 

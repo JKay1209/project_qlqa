@@ -2,7 +2,7 @@
 using System;
 using System.Windows.Forms;
 
-namespace Client.Layout
+namespace Client.Layout.Auth
 {
     public partial class ResetPasswordForm : Form
     {
@@ -38,7 +38,7 @@ namespace Client.Layout
                 MessageBox.Show(
                     "Đổi mật khẩu thành công.");
 
-                main loginForm = new main();
+                LoginForm loginForm = new LoginForm();
 
                 loginForm.Show();
 
