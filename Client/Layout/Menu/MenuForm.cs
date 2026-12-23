@@ -320,6 +320,23 @@ namespace Client.Layout.Menu
             UpdateTotalPriceLabel();
         }
 
+
+        private void btnRemoveItem_Click(object sender, EventArgs e)
+        {
+            if (lstOrderedItems.SelectedIndex < 0)
+            {
+                MessageBox.Show(
+                    "Vui lòng chọn món cần xóa trong danh sách!",
+                    "Thông báo",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+
+            RemoveSelectedOrderItem();
+        }
+
+
         // Xóa khỏi cả ListBox lẫn giỏ hàng OrderLogic
         private void RemoveSelectedOrderItem()
         {
