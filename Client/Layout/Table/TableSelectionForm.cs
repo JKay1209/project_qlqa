@@ -1,4 +1,6 @@
 ﻿using Client.Layout.Menu;
+using Client.LayoutLogics.Table;
+using Shared.Enums;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -32,11 +34,45 @@ namespace Client.Layout.Table
         /// </summary>
         public int SelectedTableNumber { get; private set; }
 
+
+        private readonly TableLogic _tableLogic = new TableLogic();
+
         public TableSelectionForm()
         {
             InitializeComponent();
             DoubleBuffered = true;
             EnsureTableImages();
+
+            // Khởi động TableLogic: tự xin SYNC bàn/khóa từ Server, nhận sự kiện realtime
+            _tableLogic.Changed += OnTableLogicChanged;
+            _tableLogic.LocksChanged += OnTableLocksChanged;
+            _tableLogic.Start();
+        }
+
+
+        // Gọi từ luồng nền (RealtimeConnection) -> phải BeginInvoke trước khi đụng UI
+        private void OnTableLogicChanged()
+        {
+            if (IsDisposed || !IsHandleCreated) return;
+            BeginInvoke(RefreshFromTableLogic);
+        }
+
+        private void OnTableLocksChanged()
+        {
+            if (IsDisposed || !IsHandleCreated) return;
+            BeginInvoke(RefreshFromTableLogic);
+        }
+
+        // Đồng bộ trạng thái từng ô bàn trên sơ đồ theo dữ liệu thật từ Server
+        private void RefreshFromTableLogic()
+        {
+            foreach (var card in _tableLogic.GetTableCards())
+            {
+                if (card.Id < 1 || card.Id > 12) continue;
+
+                bool isOccupied = card.Status != TableStatus.Free || card.IsLocked;
+                SetTableStatus(card.Id, isOccupied);
+            }
         }
 
         /// <summary>
@@ -163,29 +199,47 @@ namespace Client.Layout.Table
             }
         }
 
-        private void btnXacNhanGop_Click(object sender, EventArgs e)
+        private async void btnXacNhanGop_Click(object sender, EventArgs e)
         {
             if (_selectedMergeTables.Count < MinMergeTables || _selectedMergeTables.Count > MaxMergeTables)
-            {
                 return;
-            }
 
             List<int> sortedTables = _selectedMergeTables.OrderBy(id => id).ToList();
+            int target = sortedTables[0];
             string groupName = $"Bàn {string.Join(" + ", sortedTables.Select(id => $"{id:00}"))}";
 
-            foreach (int tableId in sortedTables)
+            btnXacNhanGop.Enabled = false;
+            try
             {
-                SetTableStatus(tableId, isOccupied: true);
+                foreach (int source in sortedTables.Skip(1))
+                {
+                    var (ok, error) = await _tableLogic.MergeAsync(source, target);
+                    if (!ok)
+                    {
+                        MessageBox.Show($"Gộp bàn {source:00} vào {target:00} thất bại: {error}",
+                            "Lỗi gộp bàn", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        ExitMergeMode(restoreSelectedToAvailable: true);
+                        return;
+                    }
+                }
             }
+            finally
+            {
+                btnXacNhanGop.Enabled = true;
+            }
+
+            foreach (int tableId in sortedTables)
+                SetTableStatus(tableId, isOccupied: true);
 
             ExitMergeMode(restoreSelectedToAvailable: false);
 
-            SelectedTableNumber = sortedTables[0];
-            using (MenuForm menuForm = new MenuForm(groupName))
+            SelectedTableNumber = target;
+            using (MenuForm menuForm = new MenuForm(target, groupName))
             {
                 menuForm.ShowDialog(this);
             }
         }
+
 
         private void HandleMergeTableClick(int tableNumber, Label lblTable)
         {
@@ -339,9 +393,9 @@ namespace Client.Layout.Table
             return matches.Length > 0 ? matches[0] as T : null;
         }
 
-        /// <summary>
-        /// Mở giao diện chọn món và truyền tên bàn sang MenuForm.
-        /// </summary>
+
+        // Mở giao diện chọn món và truyền tên bàn sang MenuForm.
+        // Truyền TableId thật (= số bàn) sang MenuForm để OrderLogic biết gửi order cho bàn nào
         protected virtual void OpenMenuForTable(int tableNumber)
         {
             SelectedTableNumber = tableNumber;
@@ -352,7 +406,7 @@ namespace Client.Layout.Table
                 ? lblTable.Text.Trim()
                 : $"Bàn {tableNumber:00}";
 
-            using (MenuForm menuForm = new MenuForm(tableName))
+            using (MenuForm menuForm = new MenuForm(tableNumber, tableName))
             {
                 menuForm.ShowDialog(this);
             }
@@ -360,6 +414,10 @@ namespace Client.Layout.Table
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
+            _tableLogic.Changed -= OnTableLogicChanged;
+            _tableLogic.LocksChanged -= OnTableLocksChanged;
+            _tableLogic.Dispose();
+
             _placeholderTableImage?.Dispose();
             _placeholderTableImage = null;
             base.OnFormClosed(e);

@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Client.LayoutLogics.Order;
+using Shared.DTOs.Order;
+using System;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
@@ -16,21 +18,24 @@ namespace Client.Layout.Menu
 
         private decimal _totalPrice;
 
+        private readonly OrderLogic _orderLogic = new OrderLogic();
+        private int _nextMenuItemId = 1;        // simulation id
+
+
         private sealed class OrderedItem
         {
             public string Name { get; }
             public decimal UnitPrice { get; }
+            public int MenuItemId { get; }  
 
-            public OrderedItem(string name, decimal unitPrice)
+            public OrderedItem(string name, decimal unitPrice, int menuItemId)
             {
                 Name = name;
                 UnitPrice = unitPrice;
+                MenuItemId = menuItemId;
             }
 
-            public override string ToString()
-            {
-                return $"{Name} - {FormatPrice(UnitPrice)}";
-            }
+            public override string ToString() => $"{Name} - {FormatPrice(UnitPrice)}";
         }
 
         /// <summary>
@@ -45,6 +50,17 @@ namespace Client.Layout.Menu
             LoadSampleMenu();
             UpdateTotalPriceLabel();
             SelectCategory(isFood: true);
+
+            _orderLogic.OrderRejected += OnOrderRejected;
+            _orderLogic.PendingCountChanged += OnPendingCountChanged;
+            _orderLogic.Start();
+
+            FormClosed += (_, _) =>
+            {
+                _orderLogic.OrderRejected -= OnOrderRejected;
+                _orderLogic.PendingCountChanged -= OnPendingCountChanged;
+                _orderLogic.Dispose();
+            };
         }
 
         public MenuForm(string tableName) : this()
@@ -52,9 +68,13 @@ namespace Client.Layout.Menu
             SetTableName(tableName);
         }
 
-        /// <summary>
-        /// Cập nhật tên bàn hiển thị trên thanh tiêu đề của thực đơn.
-        /// </summary>
+        public MenuForm(int tableId, string tableName) : this(tableName)
+        {
+            _orderLogic.TableId = tableId;
+        }
+
+
+        // Cập nhật tên bàn hiển thị trên thanh tiêu đề của thực đơn.
         public void SetTableName(string tableName)
         {
             string normalized = string.IsNullOrWhiteSpace(tableName) ? "Bàn 01" : tableName.Trim();
@@ -62,6 +82,25 @@ namespace Client.Layout.Menu
             lblTitle.Text = $"THỰC ĐƠN - {normalized.ToUpper()}";
             Text = $"Thực đơn - {normalized}";
         }
+
+
+        // Server báo order bị từ chối (món hết, sai quyền...)
+        private void OnOrderRejected(CreateOrderRequest request, string reason)
+        {
+            if (IsDisposed || !IsHandleCreated) return;
+            BeginInvoke(() => MessageBox.Show(
+                $"Đơn hàng bị Server từ chối: {reason}",
+                "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning));
+        }
+
+        private void OnPendingCountChanged(int count)
+        {
+            if (IsDisposed || !IsHandleCreated) return;
+            BeginInvoke(() => Text = count > 0
+                ? $"Thực đơn - {TableName} (đang gửi {count} đơn...)"
+                : $"Thực đơn - {TableName}");
+        }
+
 
         private void btnMonAn_Click(object sender, EventArgs e)
         {
@@ -269,12 +308,18 @@ namespace Client.Layout.Menu
             return null;
         }
 
+
+        // Cộng dồn vào giỏ hiển thị đồng thời nạp vào giỏ thật của OrderLogic
         private void AddOrderedItem(string itemName, decimal price)
         {
-            lstOrderedItems.Items.Add(new OrderedItem(itemName, price));
+            int menuItemId = _nextMenuItemId++;
+            lstOrderedItems.Items.Add(new OrderedItem(itemName, price, menuItemId));
+            _orderLogic.AddOrUpdateItem(menuItemId, itemName, price, quantity: 1);
+
             _totalPrice += price;
             UpdateTotalPriceLabel();
         }
+
 
         private void btnRemoveItem_Click(object sender, EventArgs e)
         {
@@ -291,6 +336,29 @@ namespace Client.Layout.Menu
             RemoveSelectedOrderItem();
         }
 
+
+        // Xóa khỏi cả ListBox lẫn giỏ hàng OrderLogic
+        private void RemoveSelectedOrderItem()
+        {
+            int selectedIndex = lstOrderedItems.SelectedIndex;
+            if (selectedIndex < 0) 
+                return;
+
+            object selectedItem = lstOrderedItems.Items[selectedIndex];
+            if (selectedItem is OrderedItem orderedItem)
+            {
+                _orderLogic.RemoveItem(orderedItem.MenuItemId, note: null);
+                _totalPrice = Math.Max(0m, _totalPrice - orderedItem.UnitPrice);
+            }
+            else
+            {
+                _totalPrice = Math.Max(0m, _totalPrice - ParsePrice(selectedItem?.ToString()));
+            }
+
+            lstOrderedItems.Items.RemoveAt(selectedIndex);
+            UpdateTotalPriceLabel();
+        }
+
         private void lstOrderedItems_DoubleClick(object sender, EventArgs e)
         {
             if (lstOrderedItems.SelectedIndex < 0)
@@ -301,23 +369,6 @@ namespace Client.Layout.Menu
             RemoveSelectedOrderItem();
         }
 
-        private void RemoveSelectedOrderItem()
-        {
-            int selectedIndex = lstOrderedItems.SelectedIndex;
-            if (selectedIndex < 0)
-            {
-                return;
-            }
-
-            object selectedItem = lstOrderedItems.Items[selectedIndex];
-            decimal itemPrice = selectedItem is OrderedItem orderedItem
-                ? orderedItem.UnitPrice
-                : ParsePrice(selectedItem?.ToString());
-
-            lstOrderedItems.Items.RemoveAt(selectedIndex);
-            _totalPrice = Math.Max(0m, _totalPrice - itemPrice);
-            UpdateTotalPriceLabel();
-        }
 
         private void UpdateTotalPriceLabel()
         {
@@ -329,16 +380,37 @@ namespace Client.Layout.Menu
             return $"{price.ToString("N0", CultureInfo.InvariantCulture)} đ";
         }
 
-        private void btnConfirm_Click(object sender, EventArgs e)
+        // Gửi order thật qua OrderLogic (TCP, tự lưu-khi-mất-mạng) trước khi tính điểm tích lũy
+        private async void btnConfirm_Click(object sender, EventArgs e)
         {
             if (lstOrderedItems.Items.Count == 0)
             {
-                MessageBox.Show(
-                    "Vui lòng chọn ít nhất một món trước khi xác nhận!",
-                    "Thông báo",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
+                MessageBox.Show("Vui lòng chọn ít nhất một món trước khi xác nhận!",
+                    "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
+            }
+
+            btnConfirm.Enabled = false;
+            Client.LayoutLogics.Order.SubmitOrderResult result;
+            try
+            {
+                result = await _orderLogic.SubmitAsync();
+            }
+            finally
+            {
+                btnConfirm.Enabled = true;
+            }
+
+            if (!result.Ok)
+            {
+                MessageBox.Show(result.Error ?? "Gửi đơn thất bại.",
+                    "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (result.Queued)
+            {
+                MessageBox.Show(result.Error ?? "Đơn đã lưu, sẽ tự gửi khi có mạng.",
+                    "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
 
             int diemCongThem = (int)(_totalPrice / 10000m);
@@ -351,22 +423,18 @@ namespace Client.Layout.Menu
                 MainForm.DanhSachDiemKhach[email] = tongDiemMoi;
 
                 MessageBox.Show(
-                    $"Thanh toán thành công {lstOrderedItems.Items.Count} món cho {TableName}.\n" +
+                    $"Đã gửi {lstOrderedItems.Items.Count} món cho {TableName}.\n" +
                     $"{lblTotalPrice.Text}\n\n" +
                     $"Email tích điểm: {email}\n" +
                     $"Số điểm vừa cộng thêm: +{diemCongThem} điểm\n" +
                     $"Tổng điểm tích lũy mới: {tongDiemMoi} điểm",
-                    "Thanh toán thành công",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                    "Đã gửi order", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else
             {
                 MessageBox.Show(
-                    $"Thanh toán thành công {lstOrderedItems.Items.Count} món cho {TableName}.\n{lblTotalPrice.Text}",
-                    "Thanh toán thành công",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                    $"Đã gửi {lstOrderedItems.Items.Count} món cho {TableName}.\n{lblTotalPrice.Text}",
+                    "Đã gửi order", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
 
             DialogResult = DialogResult.OK;
