@@ -29,6 +29,7 @@ public sealed class OrderLogic : IDisposable
     private OrderSender? _sender;
 
     // Bàn đang gọi món cho; Layout gán khi mở màn hình (vd. từ TableLayout truyền sang).
+    public int? ExpectedOrderId { get; set; }
     public int TableId { get; set; }
 
     // Server bị từ chối đơn đã gửi bù (xem lý do kèm theo). Gọi từ luồng nền.
@@ -126,7 +127,7 @@ public sealed class OrderLogic : IDisposable
 
         var request = new CreateOrderRequest(
             TableId,
-            lines.Select(l => new OrderRequest(l.MenuItemId, l.Quantity, l.Note)).ToList());
+            lines.Select(l => new OrderRequest(l.MenuItemId, l.Quantity, l.Note, l.UnitPrice)).ToList(), ExpectedOrderId);
 
         SubmitResult result;
         try

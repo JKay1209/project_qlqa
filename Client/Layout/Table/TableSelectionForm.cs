@@ -1,427 +1,174 @@
-﻿using Client.Layout.Menu;
+using Client.Layout.Menu;
+using Client.Layout.Payment;
+using Client.LayoutLogics.Order;
+using Client.LayoutLogics.Payment;
 using Client.LayoutLogics.Table;
+using Client.Network.Socket;
+using Client.Security;
 using Shared.Enums;
-using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Linq;
-using System.Windows.Forms;
 
-namespace Client.Layout.Table
+namespace Client.Layout.Table;
+
+public partial class TableSelectionForm : Form
 {
-    public partial class TableSelectionForm : Form
+    private readonly TableLogic _tables = new();
+    private int _selected;
+    private bool _busy;
+    private TableCardInfo? Current => _tables.GetTableCards().FirstOrDefault(c => c.Id == _selected);
+
+    public TableSelectionForm()
     {
-        private const int MaxMergeTables = 4;
-        private const int MinMergeTables = 2;
-        private const int GridColumns = 4;
-
-        private static readonly Color DefaultTableCardBackColor = Color.FromArgb(255, 250, 242);
-        private static readonly Color SelectedTableCardBackColor = Color.FromArgb(255, 238, 210);
-        private static readonly Color DefaultMergeButtonBackColor = Color.FromArgb(122, 74, 42);
-
-        private readonly List<int> _selectedMergeTables = new List<int>();
-        private bool _isMergeMode;
-        private Image _placeholderTableImage;
-
-        /// <summary>
-        /// Sự kiện phát ra khi người dùng chọn một bàn trống (truyền số bàn sang giao diện chọn món).
-        /// </summary>
-        public event Action<int> TableSelected;
-
-        /// <summary>
-        /// Số bàn vừa được chọn.
-        /// </summary>
-        public int SelectedTableNumber { get; private set; }
-
-
-        private readonly TableLogic _tableLogic = new TableLogic();
-
-        public TableSelectionForm()
+        InitializeComponent();
+        Shown += (_, _) =>
         {
-            InitializeComponent();
-            DoubleBuffered = true;
-            EnsureTableImages();
+            _tables.Changed += Changed;
+            _tables.LocksChanged += Changed;
+            _tables.Start();
+            Render();
+        };
+        FormClosed += (_, _) => _tables.Dispose();
+    }
 
-            // Khởi động TableLogic: tự xin SYNC bàn/khóa từ Server, nhận sự kiện realtime
-            _tableLogic.Changed += OnTableLogicChanged;
-            _tableLogic.LocksChanged += OnTableLocksChanged;
-            _tableLogic.Start();
+    private void Changed()
+    {
+        if (IsHandleCreated && !IsDisposed) BeginInvoke(Render);
+    }
+
+    private static string State(TableStatus status) => status switch
+    {
+        TableStatus.Occupied => "Có khách", TableStatus.Free => "Trống",
+        TableStatus.Reserved => "Đặt trước", TableStatus.WaitingPayment => "Chờ thu tiền",
+        _ => status.ToString()
+    };
+
+    private void Render()
+    {
+        if (IsDisposed || _busy) return;
+        var cards = _tables.GetTableCards();
+        var selectedIds = details.CheckedIndices.Cast<int>().Select(i => _display[i].DetailId).ToHashSet();
+        flpTables.SuspendLayout();
+        while (flpTables.Controls.Count > 0) flpTables.Controls[0].Dispose();
+        foreach (var card in cards)
+        {
+            var button = new Button
+            {
+                Size = new Size(170, 108), Margin = new Padding(6), FlatStyle = FlatStyle.Flat,
+                BackColor = card.Id == _selected ? Color.DarkSlateGray :
+                    card.Status == TableStatus.Free ? Color.Honeydew : Color.PeachPuff,
+                ForeColor = card.Id == _selected ? Color.White : Color.FromArgb(73, 52, 42),
+                Text = $"{card.Name}  ·  {card.Seats} chỗ\n{(card.IsLocked ? "Đang khóa" : State(card.Status))}\n{card.OpenTotal:N0} đ"
+            };
+            button.Click += (_, _) => { _selected = card.Id; Render(); };
+            flpTables.Controls.Add(button);
         }
+        flpTables.ResumeLayout();
+        details.Items.Clear();
+        _display = _tables.GetSplittableLines(_selected);
+        foreach (var line in _display)
+            details.Items.Add($"{line.Quantity} × {line.Name}   {line.LineTotal:N0} đ   {line.Status} {line.Note}", selectedIds.Contains(line.DetailId));
 
-
-        // Gọi từ luồng nền (RealtimeConnection) -> phải BeginInvoke trước khi đụng UI
-        private void OnTableLogicChanged()
+        while (actions.Controls.Count > 0) actions.Controls[0].Dispose();
+        Add("Tải lại", async () => { await SocketManager.Realtime.RequestSyncAsync(); });
+        var c = Current;
+        summary.Text = c == null ? "Chọn một bàn để gọi món hoặc xem hóa đơn" :
+            $"{c.Name}   /   {State(c.Status)}   /   {c.OpenTotal:N0} đ" + (c.IsLocked ? "   •   Đang khóa" : "");
+        if (c == null || c.IsLocked) return;
+        if (OrderLogic.CanSubmit && c.Status is TableStatus.Free or TableStatus.Occupied)
+            Add("Gọi món", () =>
+            {
+                using var menu = new MenuForm(c.Id, c.Name, c.OpenOrderId);
+                menu.ShowDialog(this);
+                return Task.CompletedTask;
+            });
+        void Set(string title, TableStatus state) => Add(title, async () =>
+            ShowError(await SocketManager.Realtime.ChangeTableStatusAsync(c.Id, state)));
+        if (c.Status == TableStatus.Free) Set("Đặt bàn", TableStatus.Reserved);
+        if (c.Status == TableStatus.Reserved)
         {
-            if (IsDisposed || !IsHandleCreated) return;
-            BeginInvoke(RefreshFromTableLogic);
+            Set("Nhận bàn", TableStatus.Occupied);
+            Set("Bỏ đặt", TableStatus.Free);
         }
-
-        private void OnTableLocksChanged()
+        if (c.Status == TableStatus.WaitingPayment) Set("Mở lại", TableStatus.Occupied);
+        if (c.OpenOrderId is not int orderId)
         {
-            if (IsDisposed || !IsHandleCreated) return;
-            BeginInvoke(RefreshFromTableLogic);
+            if (c.Status == TableStatus.Occupied) Set("Trả bàn", TableStatus.Free);
+            return;
         }
-
-        // Đồng bộ trạng thái từng ô bàn trên sơ đồ theo dữ liệu thật từ Server
-        private void RefreshFromTableLogic()
-        {
-            foreach (var card in _tableLogic.GetTableCards())
+        if (PaymentLogic.CanPay(SessionManager.Role))
+            Add("Thanh toán", () =>
             {
-                if (card.Id < 1 || card.Id > 12) continue;
-
-                bool isOccupied = card.Status != TableStatus.Free || card.IsLocked;
-                SetTableStatus(card.Id, isOccupied);
-            }
+                using var payment = new PaymentForm(orderId);
+                if (payment.ShowDialog(this) == DialogResult.OK && payment.Result is { } result)
+                    MessageBox.Show($"Đã thanh toán. Tiền thối {result.Change:N0} đ.");
+                return Task.CompletedTask;
+            });
+        if (OrderLogic.CanSubmit)
+        {
+            Add("Đã phục vụ", () => ChangeLine(orderId, ItemStatus.Served));
+            Add("Hủy món", () => ChangeLine(orderId, ItemStatus.Cancelled));
         }
-
-        /// <summary>
-        /// Cập nhật trạng thái một bàn (trống hoặc có khách) trên giao diện.
-        /// </summary>
-        public void SetTableStatus(int tableNumber, bool isOccupied)
+        if (c.Status == TableStatus.Occupied)
         {
-            Panel pnlCard = FindControl<Panel>($"pnlTable{tableNumber}");
-            PictureBox picTable = FindControl<PictureBox>($"picTable{tableNumber}");
-            Label lblTable = FindControl<Label>($"lblTable{tableNumber}");
-
-            Cursor cursor = isOccupied ? Cursors.Default : Cursors.Hand;
-            Color textColor = isOccupied ? Color.Red : Color.Green;
-
-            if (pnlCard != null)
-            {
-                pnlCard.Cursor = cursor;
-                pnlCard.BackColor = DefaultTableCardBackColor;
-            }
-
-            if (picTable != null)
-            {
-                picTable.Cursor = cursor;
-            }
-
-            if (lblTable != null)
-            {
-                lblTable.Cursor = cursor;
-                lblTable.ForeColor = textColor;
-            }
+            Set("Chờ thu", TableStatus.WaitingPayment);
+            Add("Gộp / chuyển", () => Transfer(c, false));
+            Add("Tách món", () => Transfer(c, true));
         }
+    }
 
-        private void EnsureTableImages()
+    private IReadOnlyList<TableOrderLine> _display = [];
+    private TableOrderLine[] CheckedLines() => details.CheckedIndices.Cast<int>().Select(i => _display[i]).ToArray();
+
+    private async Task ChangeLine(int order, ItemStatus status)
+    {
+        var lines = CheckedLines();
+        if (lines.Length != 1) { MessageBox.Show("Chọn đúng một dòng món."); return; }
+        var line = lines[0];
+        if (status == ItemStatus.Cancelled && MessageBox.Show($"Hủy {line.Quantity} × {line.Name}?", "Hủy món",
+            MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+        ShowError(await SocketManager.Realtime.ChangeItemStatusAsync(order, line.MenuItemId, status, detailId: line.DetailId));
+    }
+
+    private async Task Transfer(TableCardInfo source, bool split)
+    {
+        var ids = CheckedLines().Select(l => l.DetailId).ToArray();
+        if (split && ids.Length == 0) { MessageBox.Show("Chọn món cần tách."); return; }
+        var targets = _tables.GetTableCards().Where(t => t.Id != source.Id && !t.IsLocked &&
+            (t.Status == TableStatus.Free || (!split && t.Status == TableStatus.Occupied))).ToList();
+        if (targets.Count == 0) { MessageBox.Show("Không có bàn đích phù hợp."); return; }
+        using var dialog = new Form { Text = split ? "Tách món sang bàn trống" : "Chuyển toàn bộ đơn và trả bàn nguồn",
+            StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(400, 125) };
+        var target = new ComboBox { Left = 20, Top = 18, Width = 350, DropDownStyle = ComboBoxStyle.DropDownList };
+        foreach (var t in targets) target.Items.Add($"{source.Name} → {t.Name} ({State(t.Status)})");
+        target.SelectedIndex = 0;
+        dialog.Controls.AddRange([target, new Button { Text = "Xác nhận", Left = 245, Top = 66, Width = 125, Height = 36, DialogResult = DialogResult.OK }]);
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+        int destination = targets[target.SelectedIndex].Id;
+        var result = split ? await _tables.SplitAsync(source.Id, destination, ids) : await _tables.MergeAsync(source.Id, destination);
+        if (result.Ok) _selected = destination;
+        ShowError(result);
+    }
+
+    private static void ShowError((bool Ok, string? Error) result)
+    {
+        if (!result.Ok) MessageBox.Show(result.Error ?? "Thao tác thất bại.");
+    }
+
+    private void Add(string title, Func<Task> action)
+    {
+        var button = new Button { Text = title, AutoSize = true, Height = 34, BackColor = Color.White };
+        button.Click += async (_, _) =>
         {
-            Image fallbackTemplate = pictureBox1.BackgroundImage ?? pictureBox1.Image;
-
-            foreach (Control card in flpTables.Controls)
-            {
-                foreach (Control child in card.Controls)
-                {
-                    if (child is PictureBox pic && pic.BackgroundImage == null && pic.Image == null)
-                    {
-                        if (fallbackTemplate == null)
-                        {
-                            _placeholderTableImage ??= CreatePlaceholderTableImage(120, 100);
-                            fallbackTemplate = _placeholderTableImage;
-                        }
-
-                        pic.BackgroundImage = fallbackTemplate;
-                    }
-                }
-            }
-        }
-
-        private static Bitmap CreatePlaceholderTableImage(int width, int height)
-        {
-            Bitmap bmp = new Bitmap(width, height);
-            using (Graphics g = Graphics.FromImage(bmp))
-            {
-                g.SmoothingMode = SmoothingMode.AntiAlias;
-                g.Clear(Color.Transparent);
-
-                using (Brush chairBrush = new SolidBrush(Color.FromArgb(166, 124, 82)))
-                using (Brush tableBrush = new SolidBrush(Color.FromArgb(122, 74, 42)))
-                using (Pen borderPen = new Pen(Color.FromArgb(82, 46, 24), 2f))
-                {
-                    // Hai ghế trên và dưới
-                    g.FillRectangle(chairBrush, 42, 10, 36, 12);
-                    g.FillRectangle(chairBrush, 42, 78, 36, 12);
-
-                    // Mặt bàn
-                    Rectangle tableRect = new Rectangle(24, 26, 72, 48);
-                    g.FillRectangle(tableBrush, tableRect);
-                    g.DrawRectangle(borderPen, tableRect);
-                }
-            }
-
-            return bmp;
-        }
-
-        private void TableCard_Click(object sender, EventArgs e)
-        {
-            Control control = sender as Control;
-            if (control == null || !int.TryParse(control.Tag?.ToString(), out int tableNumber))
-            {
-                return;
-            }
-
-            Label lblTable = FindControl<Label>($"lblTable{tableNumber}");
-            if (_isMergeMode)
-            {
-                HandleMergeTableClick(tableNumber, lblTable);
-                return;
-            }
-
-            bool isOccupied = lblTable != null && lblTable.ForeColor == Color.Red;
-
-            if (isOccupied)
-            {
-                MessageBox.Show(
-                    "Bàn này đang có khách!",
-                    "Thông báo",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
-                return;
-            }
-
-            OpenMenuForTable(tableNumber);
-        }
-
-        private void btnCheDoGop_Click(object sender, EventArgs e)
-        {
-            if (_isMergeMode)
-            {
-                ExitMergeMode(restoreSelectedToAvailable: true);
-            }
-            else
-            {
-                _isMergeMode = true;
-                _selectedMergeTables.Clear();
-                btnCheDoGop.Text = "Hủy gộp";
-                btnCheDoGop.BackColor = Color.DarkOrange;
-                UpdateMergeConfirmButton();
-            }
-        }
-
-        private async void btnXacNhanGop_Click(object sender, EventArgs e)
-        {
-            if (_selectedMergeTables.Count < MinMergeTables || _selectedMergeTables.Count > MaxMergeTables)
-                return;
-
-            List<int> sortedTables = _selectedMergeTables.OrderBy(id => id).ToList();
-            int target = sortedTables[0];
-            string groupName = $"Bàn {string.Join(" + ", sortedTables.Select(id => $"{id:00}"))}";
-
-            btnXacNhanGop.Enabled = false;
-            try
-            {
-                foreach (int source in sortedTables.Skip(1))
-                {
-                    var (ok, error) = await _tableLogic.MergeAsync(source, target);
-                    if (!ok)
-                    {
-                        MessageBox.Show($"Gộp bàn {source:00} vào {target:00} thất bại: {error}",
-                            "Lỗi gộp bàn", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        ExitMergeMode(restoreSelectedToAvailable: true);
-                        return;
-                    }
-                }
-            }
+            if (_busy) return;
+            _busy = true;
+            actions.Enabled = flpTables.Enabled = false;
+            try { await action(); }
+            catch (Exception ex) { MessageBox.Show(ex.Message); }
             finally
             {
-                btnXacNhanGop.Enabled = true;
+                _busy = false;
+                if (!IsDisposed) { actions.Enabled = flpTables.Enabled = true; Render(); }
             }
-
-            foreach (int tableId in sortedTables)
-                SetTableStatus(tableId, isOccupied: true);
-
-            ExitMergeMode(restoreSelectedToAvailable: false);
-
-            SelectedTableNumber = target;
-            using (MenuForm menuForm = new MenuForm(target, groupName))
-            {
-                menuForm.ShowDialog(this);
-            }
-        }
-
-
-        private void HandleMergeTableClick(int tableNumber, Label lblTable)
-        {
-            bool isOccupied = lblTable != null && lblTable.ForeColor == Color.Red;
-            if (isOccupied)
-            {
-                MessageBox.Show(
-                    "Bàn này đang có khách, không thể chọn để gộp!",
-                    "Thông báo",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-                return;
-            }
-
-            if (_selectedMergeTables.Contains(tableNumber))
-            {
-                if (!IsConnectedAfterRemoval(tableNumber))
-                {
-                    MessageBox.Show(
-                        "Không thể bỏ chọn bàn này vì sẽ làm đứt chuỗi bàn liền kề!",
-                        "Thông báo",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-                    return;
-                }
-
-                _selectedMergeTables.Remove(tableNumber);
-                SetTableMergeSelected(tableNumber, isSelected: false);
-                UpdateMergeConfirmButton();
-                return;
-            }
-
-            if (_selectedMergeTables.Count >= MaxMergeTables)
-            {
-                MessageBox.Show(
-                    "Chỉ được chọn tối đa 4 bàn để gộp!",
-                    "Thông báo",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-                return;
-            }
-
-            if (_selectedMergeTables.Count > 0 && !IsAdjacentToAnySelected(tableNumber))
-            {
-                MessageBox.Show(
-                    "Vui lòng chọn bàn liền kề với bàn đã chọn!",
-                    "Thông báo",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-                return;
-            }
-
-            _selectedMergeTables.Add(tableNumber);
-            SetTableMergeSelected(tableNumber, isSelected: true);
-            UpdateMergeConfirmButton();
-        }
-
-        private bool IsAdjacentToAnySelected(int tableNumber)
-        {
-            foreach (int selectedId in _selectedMergeTables)
-            {
-                if (AreAdjacent(selectedId, tableNumber))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        private bool IsConnectedAfterRemoval(int tableToRemove)
-        {
-            List<int> remaining = _selectedMergeTables.Where(id => id != tableToRemove).ToList();
-            if (remaining.Count <= 1)
-            {
-                return true;
-            }
-
-            HashSet<int> visited = new HashSet<int>();
-            Queue<int> queue = new Queue<int>();
-            queue.Enqueue(remaining[0]);
-            visited.Add(remaining[0]);
-
-            while (queue.Count > 0)
-            {
-                int current = queue.Dequeue();
-                foreach (int candidate in remaining)
-                {
-                    if (!visited.Contains(candidate) && AreAdjacent(current, candidate))
-                    {
-                        visited.Add(candidate);
-                        queue.Enqueue(candidate);
-                    }
-                }
-            }
-
-            return visited.Count == remaining.Count;
-        }
-
-        private static bool AreAdjacent(int id1, int id2)
-        {
-            int r1 = (id1 - 1) / GridColumns;
-            int c1 = (id1 - 1) % GridColumns;
-            int r2 = (id2 - 1) / GridColumns;
-            int c2 = (id2 - 1) % GridColumns;
-            return Math.Abs(r1 - r2) + Math.Abs(c1 - c2) == 1;
-        }
-
-        private void SetTableMergeSelected(int tableNumber, bool isSelected)
-        {
-            Panel pnlCard = FindControl<Panel>($"pnlTable{tableNumber}");
-            Label lblTable = FindControl<Label>($"lblTable{tableNumber}");
-
-            if (pnlCard != null)
-            {
-                pnlCard.BackColor = isSelected ? SelectedTableCardBackColor : DefaultTableCardBackColor;
-            }
-
-            if (lblTable != null)
-            {
-                lblTable.ForeColor = isSelected ? Color.Orange : Color.Green;
-            }
-        }
-
-        private void ExitMergeMode(bool restoreSelectedToAvailable)
-        {
-            if (restoreSelectedToAvailable)
-            {
-                foreach (int tableId in _selectedMergeTables)
-                {
-                    SetTableMergeSelected(tableId, isSelected: false);
-                }
-            }
-
-            _selectedMergeTables.Clear();
-            _isMergeMode = false;
-            btnCheDoGop.Text = "Gộp bàn";
-            btnCheDoGop.BackColor = DefaultMergeButtonBackColor;
-            UpdateMergeConfirmButton();
-        }
-
-        private void UpdateMergeConfirmButton()
-        {
-            btnXacNhanGop.Enabled = _selectedMergeTables.Count >= MinMergeTables
-                && _selectedMergeTables.Count <= MaxMergeTables;
-        }
-
-        private T FindControl<T>(string name) where T : Control
-        {
-            Control[] matches = flpTables.Controls.Find(name, true);
-            return matches.Length > 0 ? matches[0] as T : null;
-        }
-
-
-        // Mở giao diện chọn món và truyền tên bàn sang MenuForm.
-        // Truyền TableId thật (= số bàn) sang MenuForm để OrderLogic biết gửi order cho bàn nào
-        protected virtual void OpenMenuForTable(int tableNumber)
-        {
-            SelectedTableNumber = tableNumber;
-            TableSelected?.Invoke(tableNumber);
-            var order = _tableLogic.GetOpenOrderId(tableNumber);
-
-            Label lblTable = FindControl<Label>($"lblTable{tableNumber}");
-            string tableName = lblTable != null && !string.IsNullOrWhiteSpace(lblTable.Text)
-                ? lblTable.Text.Trim()
-                : $"Bàn {tableNumber:00}";
-
-            using var menuForm = new MenuForm(tableNumber, tableName) { OrderId = order };
-            {
-                menuForm.ShowDialog(this);
-            }
-        }
-
-        protected override void OnFormClosed(FormClosedEventArgs e)
-        {
-            _tableLogic.Changed -= OnTableLogicChanged;
-            _tableLogic.LocksChanged -= OnTableLocksChanged;
-            _tableLogic.Dispose();
-
-            _placeholderTableImage?.Dispose();
-            _placeholderTableImage = null;
-            base.OnFormClosed(e);
-        }
+        };
+        actions.Controls.Add(button);
     }
 }

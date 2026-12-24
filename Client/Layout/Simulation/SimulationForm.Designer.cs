@@ -1,10 +1,10 @@
-﻿using Shared.Constants;
+using Shared.Constants;
 
 namespace Client.Layout.Simulation
 {
     partial class SimulationForm
     {
-        private System.ComponentModel.IContainer? components = null;
+        private System.ComponentModel.IContainer components = null;
 
         protected override void Dispose(bool disposing)
         {

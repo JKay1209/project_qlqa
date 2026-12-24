@@ -1,4 +1,4 @@
-﻿using Shared.DTOs.Common;
+using Shared.DTOs.Common;
 using Shared.DTOs.Inventory;
 using Shared.DTOs.Order;
 using Shared.DTOs.Payment;
@@ -65,8 +65,8 @@ internal sealed partial class RealtimeConnection : IDisposable
 
     // ===================== Yêu cầu đổi trạng thái =====================
     // Không xếp hàng khi mất mạng: đổi trạng thái trễ có thể ghi đè dữ liệu mới hơn.
-    public Task<(bool Ok, string? Error)> ChangeItemStatusAsync(int orderId, int menuItemId, ItemStatus status, CancellationToken ct = default)
-        => RequestAsync(Protocol.Item, new ItemStatusChangedEvent(orderId, menuItemId, status), ct);
+    public Task<(bool Ok, string? Error)> ChangeItemStatusAsync(int orderId, int menuItemId, ItemStatus status, CancellationToken ct = default, int? detailId = null)
+        => RequestAsync(Protocol.Item, new ItemStatusChangedEvent(orderId, menuItemId, status, detailId.HasValue ? [detailId.Value] : null), ct);
 
     public Task<(bool Ok, string? Error)> ChangeTableStatusAsync(int tableId, TableStatus status, CancellationToken ct = default)
         => RequestAsync(Protocol.Table, new TableChangedEvent(tableId, status), ct);

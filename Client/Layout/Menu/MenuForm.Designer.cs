@@ -1,4 +1,4 @@
-﻿namespace Client.Layout.Menu
+namespace Client.Layout.Menu
 {
     partial class MenuForm
     {
@@ -98,7 +98,6 @@
             flpMonAn.Padding = new Padding(14, 16, 14, 16);
             flpMonAn.Size = new Size(754, 686);
             flpMonAn.TabIndex = 1;
-            flpMonAn.Paint += flpMonAn_Paint;
             // 
             // flpMonUong
             // 

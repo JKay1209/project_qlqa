@@ -1,4 +1,6 @@
-﻿using System.Security.Claims;
+using Server.Services.Promotions;
+using Shared.Pricing;
+using System.Security.Claims;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -68,6 +70,8 @@ public sealed class RestaurantBackend(
             ?? throw new RouteRejectedException("Bàn không tồn tại.");
 
         // Tên món và giá lấy từ CSDL, KHÔNG tin giá Client gửi lên
+        if (table.Status is not (TableStatus.Free or TableStatus.Occupied))
+            throw new RouteRejectedException("Hãy xác nhận nhận bàn hoặc mở lại bàn trước khi gọi món.");
         var ids = request.Items.Select(i => i.MenuItemId).Distinct().ToList();
         var menu = await db.MenuItems.AsNoTracking()
             .Where(m => ids.Contains(m.MenuItemId) && m.IsAvailable)
@@ -78,6 +82,8 @@ public sealed class RestaurantBackend(
         // Bàn đang có order mở thì gọi thêm vào order đó
         var order = await db.Orders.FirstOrDefaultAsync(o => o.TableId == table.TableId
             && o.Status != OrderStatus.Paid && o.Status != OrderStatus.Cancelled, ct);
+        if (request.ExpectedOrderId is int expected && (order?.OrderId ?? 0) != expected)
+            throw new RouteRejectedException("Đơn của bàn đã thay đổi. Hãy mở lại sơ đồ bàn trước khi gửi.");
         if (order is null)
         {
             order = new Order { TableId = table.TableId, UserId = user.UserId };
@@ -86,16 +92,21 @@ public sealed class RestaurantBackend(
         order.Status = OrderStatus.SentToKitchen;
 
         DateTime sentAt = DateTime.UtcNow;
+        var promos = await PromotionPricing.LoadActiveAsync(db, sentAt, ct);
         var added = request.Items.Select(i => new OrderDetail
         {
             MenuItemId = i.MenuItemId,
             Quantity = i.Quantity,
-            UnitPrice = menu[i.MenuItemId].Price,
+            UnitPrice = Discount.Apply(menu[i.MenuItemId].Price,
+                PromotionPricing.BestPercent(promos, i.MenuItemId, menu[i.MenuItemId].CategoryId)),
             Note = string.IsNullOrWhiteSpace(i.Note) ? null : i.Note.Trim(),
             Status = ItemStatus.Pending,
             SentAt = sentAt
         }).ToList();
 
+        if (request.Items.Zip(added).Any(pair => pair.First.ExpectedUnitPrice is decimal expectedPrice &&
+            expectedPrice != pair.Second.UnitPrice))
+            throw new RouteRejectedException("Giá món đã thay đổi. Vui lòng xem lại thực đơn.");
         foreach (var detail in added) order.OrderDetails.Add(detail);
 
         TableChangedEvent? tableChange = null;
@@ -125,7 +136,8 @@ public sealed class RestaurantBackend(
         // Một món có thể được gọi nhiều lần trong order: đổi mọi dòng đang chuyển được
         var targets = order.OrderDetails
             .Where(d => d.MenuItemId == change.MenuItemId
-                && RoutingRules.CanChangeItem(user.Role, d.Status, change.NewStatus))
+                && (change.DetailIds is null || change.DetailIds.Contains(d.OrderDetailId))
+                     && RoutingRules.CanChangeItem(user.Role, d.Status, change.NewStatus))
             .ToList();
         if (targets.Count == 0)
             throw new RouteRejectedException("Không thể đổi món sang trạng thái này.");
@@ -137,6 +149,13 @@ public sealed class RestaurantBackend(
                 ? OrderStatus.Cancelled
                 : OrderStatus.Served;
 
+        if (order.Status == OrderStatus.Cancelled && !await db.Orders.AnyAsync(o =>
+            o.TableId == order.TableId && o.OrderId != order.OrderId &&
+            o.Status != OrderStatus.Paid && o.Status != OrderStatus.Cancelled, ct))
+        {
+            var table = await db.Tables.SingleAsync(t => t.TableId == order.TableId, ct);
+            table.Status = TableStatus.Free;
+        }
         await db.SaveChangesAsync(ct);
         return new ItemChanged(change with { 
             DetailIds = targets.Select(d => d.OrderDetailId).ToList() 

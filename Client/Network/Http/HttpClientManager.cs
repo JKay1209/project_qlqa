@@ -12,13 +12,12 @@ namespace Client.Network.Http
             var client = new HttpClient()
             {
                 BaseAddress =
-                    new Uri("https://reawake-judiciary-thread.ngrok-free.dev/"),
+                    new Uri((Environment.GetEnvironmentVariable("QLQA_API_URL") ?? "http://localhost:51280").TrimEnd('/') + "/"),
                 Timeout = TimeSpan.FromSeconds(15)
             };
 
-            // Bỏ qua trang cảnh báo của ngrok (gói miễn phí)
-            client.DefaultRequestHeaders.Add("ngrok-skip-browser-warning", "true");
-
+            if (client.BaseAddress.Host.EndsWith(".ngrok-free.dev", StringComparison.OrdinalIgnoreCase))
+                client.DefaultRequestHeaders.Add("ngrok-skip-browser-warning", "true");
             return client;
         }
 

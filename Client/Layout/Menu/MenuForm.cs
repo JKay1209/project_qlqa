@@ -1,4 +1,8 @@
-﻿using Client.Helpers;
+using Client.LayoutLogics.Menu;
+using Client.LayoutLogics.Payment;
+using Client.Security;
+using Shared.DTOs.Menu;
+using Client.Helpers;
 using Client.Layout.Payment;
 using Client.LayoutLogics.Order;
 using Shared.DTOs.Order;
@@ -22,10 +26,9 @@ namespace Client.Layout.Menu
         private decimal _totalPrice;
 
         private readonly OrderLogic _orderLogic = new OrderLogic();
-        private int _nextMenuItemId = 1;        // simulation id
-
-        public int? OrderId { get; set; }
-
+        private readonly MenuLogic _menu = new();
+        private readonly int? _orderId;
+        private bool _submitting;
         private sealed class OrderedItem
         {
             public string Name { get; }
@@ -45,13 +48,25 @@ namespace Client.Layout.Menu
         /// <summary>
         /// Tên bàn đang chọn món.
         /// </summary>
-        public string TableName { get; private set; } = "Bàn 01";
+        public string TableName { get; private set; } = "Xem thực đơn";
 
-        public MenuForm()
+        public MenuForm(int tableId = 0, string tableName = "Xem thực đơn", int? orderId = null)
         {
             InitializeComponent();
             DoubleBuffered = true;
-            LoadSampleMenu();
+            _orderId = orderId;
+            _orderLogic.TableId = tableId;
+            _orderLogic.ExpectedOrderId = orderId ?? 0;
+            SetTableName(tableName);
+            btnPay.Click += btnPay_Click;
+            btnPay.Anchor = AnchorStyles.Right | AnchorStyles.Top;
+            btnPay.Enabled = orderId.HasValue && PaymentLogic.CanPay(SessionManager.Role);
+            btnConfirm.Enabled = tableId > 0 && OrderLogic.CanSubmit;
+            lblOrderedHeader.Text = btnConfirm.Enabled ? "Món chọn thêm" : "Chế độ xem";
+            _menu.Start();
+            _menu.Changed += OnMenuChanged;
+            Shown += async (_, _) => await LoadMenuAsync();
+            FormClosing += (_, e) => e.Cancel = _submitting;
             UpdateTotalPriceLabel();
             SelectCategory(isFood: true);
 
@@ -64,21 +79,11 @@ namespace Client.Layout.Menu
                 _orderLogic.OrderRejected -= OnOrderRejected;
                 _orderLogic.PendingCountChanged -= OnPendingCountChanged;
                 _orderLogic.Dispose();
+                _menu.Changed -= OnMenuChanged;
+                _menu.Dispose();
             };
         }
 
-        public MenuForm(string tableName) : this()
-        {
-            SetTableName(tableName);
-        }
-
-        public MenuForm(int tableId, string tableName) : this(tableName)
-        {
-            _orderLogic.TableId = tableId;
-        }
-
-
-        // Cập nhật tên bàn hiển thị trên thanh tiêu đề của thực đơn.
         public void SetTableName(string tableName)
         {
             string normalized = string.IsNullOrWhiteSpace(tableName) ? "Bàn 01" : tableName.Trim();
@@ -128,58 +133,59 @@ namespace Client.Layout.Menu
             btnMonUong.ForeColor = isFood ? InactiveCategoryForeColor : ActiveCategoryForeColor;
         }
 
-        private void LoadSampleMenu()
+        private void OnMenuChanged()
         {
-            flpMonAn.Controls.Clear();
-            flpMonAn.Controls.Add(TaoTheMon("Chân gà sả tắc", 65000, "chan_ga_sa_tac.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Đậu hũ chiên giòn mắm hành", 45000, "dau_hu_mam_hanh.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Khoai tây chiên bơ tỏi", 45000, "khoai_tay_bo_toi.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Khô mực nướng muối ớt", 95000, "kho_muc_nuong.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Gỏi xoài khô cá sặc", 75000, "goi_xoai_ca_sac.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Gỏi bò bóp thấu", 95000, "goi_bo_bop_thau.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Gỏi ngó sen tôm thịt", 85000, "goi_ngo_sen.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Ếch xào sả ớt", 85000, "ech_xao_sa_ot.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Ếch chiên nước mắm", 85000, "ech_chien_mam.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Bò lúc lắc khoai tây", 125000, "bo_luc_lac.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Bò né thiên lý", 115000, "bo_ne_thien_ly.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Sụn gà rang muối Hồng Kông", 80000, "sun_ga_rang_muoi.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Dồi sụn nướng mật ong", 75000, "doi_sun_nuong.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Ba rọi nướng riềng mẻ", 95000, "ba_roi_rieng_me.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Bạch tuộc nướng sa tế", 110000, "bach_tuoc_nuong.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Tôm sú nướng muối ớt", 135000, "tom_nuong_muoi_ot.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Nghêu hấp sả ớt", 65000, "ngheu_hap_sa.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Sò huyết rang me", 85000, "so_huyet_rang_me.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Lẩu Thái hải sản chua cay", 220000, "lau_thai_hai_san.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Lẩu gà lá é", 200000, "lau_ga_la_e.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Lẩu bò nhúng dấm", 240000, "lau_bo_nhung_dam.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Cơm chiên hải sản", 75000, "com_chien_hai_san.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Cơm chiên cá mặn gà xé", 70000, "com_chien_ca_man.jpg"));
-            flpMonAn.Controls.Add(TaoTheMon("Mỳ xào bò rau cải", 65000, "my_xao_bo.jpg"));
-
-            flpMonUong.Controls.Clear();
-            flpMonUong.Controls.Add(TaoTheMon("Bia Tiger Bạc (Lon)", 22000, "bia_tiger_bac.png"));
-            flpMonUong.Controls.Add(TaoTheMon("Bia Tiger Nâu (Lon)", 20000, "bia_tiger_nau.png"));
-            flpMonUong.Controls.Add(TaoTheMon("Bia Heineken Silver (Lon)", 25000, "bia_heineken_silver.png"));
-            flpMonUong.Controls.Add(TaoTheMon("Bia Heineken Nguyên Bản (Lon)", 25000, "bia_heineken.png"));
-            flpMonUong.Controls.Add(TaoTheMon("Bia Sài Gòn Special (Lon)", 18000, "bia_saigon_special.png"));
-            flpMonUong.Controls.Add(TaoTheMon("Bia Sài Gòn Chill (Lon)", 19000, "bia_saigon_chill.png"));
-            flpMonUong.Controls.Add(TaoTheMon("Bia 333 (Lon)", 16000, "bia_333.png"));
-            flpMonUong.Controls.Add(TaoTheMon("Bia Larue (Lon)", 15000, "bia_larue.png"));
-            flpMonUong.Controls.Add(TaoTheMon("Bia Budweiser (Lon)", 26000, "bia_budweiser.png"));
-            flpMonUong.Controls.Add(TaoTheMon("Bia Corona Extra (Chai)", 38000, "bia_corona.png"));
-            flpMonUong.Controls.Add(TaoTheMon("Strongbow Táo / Dâu (Chai)", 28000, "strongbow.png"));
-            flpMonUong.Controls.Add(TaoTheMon("Rượu Soju Hàn Quốc (Chai)", 65000, "ruou_soju.png"));
-            flpMonUong.Controls.Add(TaoTheMon("Coca-Cola (Lon)", 15000, "cocacola.png"));
-            flpMonUong.Controls.Add(TaoTheMon("Pepsi (Lon)", 15000, "pepsi.png"));
-            flpMonUong.Controls.Add(TaoTheMon("7Up (Lon)", 15000, "7up.png"));
-            flpMonUong.Controls.Add(TaoTheMon("Nước suối Aquafina / Lavie", 10000, "nuoc_suoi.png"));
+            if (!IsDisposed && IsHandleCreated) BeginInvoke(async () =>
+            {
+                if (IsDisposed) return;
+                if (lstOrderedItems.Items.Count > 0)
+                {
+                    _orderLogic.ClearCart();
+                    lstOrderedItems.Items.Clear();
+                    _totalPrice = 0;
+                    UpdateTotalPriceLabel();
+                    MessageBox.Show("Thực đơn đã thay đổi. Vui lòng chọn lại món theo giá mới.");
+                }
+                await LoadMenuAsync();
+            });
         }
 
-        /// <summary>
-        /// Tạo nhanh một thẻ món ăn/đồ uống gồm ảnh (120x90), tên món, giá tiền và nút Chọn.
-        /// </summary>
-        private Panel TaoTheMon(string tenMon, int gia, string tenFileAnh)
+        private async Task LoadMenuAsync()
         {
+            MenuDto? menu = null;
+            string? error = null;
+            try
+            {
+                if (SessionManager.Role == Shared.Enums.UserRole.Customer)
+                    menu = await new Client.Services.CatalogService().LoadAsync();
+                else
+                    (_, menu, error) = await _menu.LoadAsync(onlyAvailable: true);
+            }
+            catch (Exception ex) { error = ex.Message; }
+            if (IsDisposed) return;
+            foreach (var panel in new[] { flpMonAn, flpMonUong })
+                while (panel.Controls.Count > 0) panel.Controls[0].Dispose();
+            if (menu is null)
+            {
+                var retry = new Button { Text = "Tải lại thực đơn", AutoSize = true };
+                retry.Click += async (_, _) => await LoadMenuAsync();
+                flpMonAn.Controls.Add(retry);
+                SelectCategory(true);
+                MessageBox.Show(error ?? "Không tải được thực đơn.");
+                return;
+            }
+            var drinks = menu.Categories.Where(c => c.Name.Contains("uống", StringComparison.OrdinalIgnoreCase)
+                || c.Name.Contains("nước", StringComparison.OrdinalIgnoreCase)).Select(c => c.Id).ToHashSet();
+            foreach (var item in menu.Items)
+                (drinks.Contains(item.CategoryId) ? flpMonUong : flpMonAn).Controls.Add(TaoTheMon(item));
+            SelectCategory(flpMonAn.Controls.Count > 0);
+        }
+
+        private Panel TaoTheMon(MenuItemDto item)
+        {
+            string tenMon = item.Name;
+            decimal gia = item.FinalPrice;
+            string tenFileAnh = Path.GetFileName(item.ImageUrl ?? "");
             Panel pnlCard = new Panel
             {
                 BackColor = Color.White,
@@ -198,10 +204,11 @@ namespace Client.Layout.Menu
                 TabStop = false
             };
 
-            Image loadedImage = LoadMenuImage(tenFileAnh);
+            Image? loadedImage = LoadMenuImage(tenFileAnh);
             if (loadedImage != null)
             {
                 pic.Image = loadedImage;
+                pic.Disposed += (_, _) => loadedImage.Dispose();
             }
             else
             {
@@ -226,7 +233,7 @@ namespace Client.Layout.Menu
                         LineAlignment = StringAlignment.Center
                     })
                     {
-                        e.Graphics.DrawString("Ảnh mẫu", font, brush, new RectangleF(0, 0, pic.Width, pic.Height), format);
+                        e.Graphics.DrawString(item.DiscountPercent > 0 ? $"-{item.DiscountPercent}%" : tenMon, font, brush, new RectangleF(0, 0, pic.Width, pic.Height), format);
                     }
                 };
             }
@@ -265,7 +272,8 @@ namespace Client.Layout.Menu
                 UseVisualStyleBackColor = false
             };
             btnSelect.FlatAppearance.BorderSize = 0;
-            btnSelect.Click += (s, e) => AddOrderedItem(tenMon, gia);
+            btnSelect.Enabled = btnConfirm.Enabled;
+            btnSelect.Click += (s, e) => AddOrderedItem(item.Id, tenMon, gia);
 
             pnlCard.Controls.Add(pic);
             pnlCard.Controls.Add(lblName);
@@ -275,7 +283,7 @@ namespace Client.Layout.Menu
             return pnlCard;
         }
 
-        private static Image LoadMenuImage(string tenFileAnh)
+        private static Image? LoadMenuImage(string tenFileAnh)
         {
             if (string.IsNullOrWhiteSpace(tenFileAnh))
             {
@@ -314,9 +322,8 @@ namespace Client.Layout.Menu
 
 
         // Cộng dồn vào giỏ hiển thị đồng thời nạp vào giỏ thật của OrderLogic
-        private void AddOrderedItem(string itemName, decimal price)
+        private void AddOrderedItem(int menuItemId, string itemName, decimal price)
         {
-            int menuItemId = _nextMenuItemId++;
             lstOrderedItems.Items.Add(new OrderedItem(itemName, price, menuItemId));
             _orderLogic.AddOrUpdateItem(menuItemId, itemName, price, quantity: 1);
 
@@ -348,17 +355,10 @@ namespace Client.Layout.Menu
             if (selectedIndex < 0) 
                 return;
 
-            object selectedItem = lstOrderedItems.Items[selectedIndex];
-            if (selectedItem is OrderedItem orderedItem)
-            {
-                _orderLogic.RemoveItem(orderedItem.MenuItemId, note: null);
-                _totalPrice = Math.Max(0m, _totalPrice - orderedItem.UnitPrice);
-            }
-            else
-            {
-                _totalPrice = Math.Max(0m, _totalPrice - ParsePrice(selectedItem?.ToString()));
-            }
-
+            if (lstOrderedItems.Items[selectedIndex] is not OrderedItem orderedItem) return;
+            int count = lstOrderedItems.Items.OfType<OrderedItem>().Count(i => i.MenuItemId == orderedItem.MenuItemId);
+            _orderLogic.ChangeQuantity(orderedItem.MenuItemId, null, count - 1);
+            _totalPrice -= orderedItem.UnitPrice;
             lstOrderedItems.Items.RemoveAt(selectedIndex);
             UpdateTotalPriceLabel();
         }
@@ -384,7 +384,7 @@ namespace Client.Layout.Menu
             return $"{price.ToString("N0", CultureInfo.InvariantCulture)} đ";
         }
 
-        // Gửi order thật qua OrderLogic (TCP, tự lưu-khi-mất-mạng) trước khi tính điểm tích lũy
+        // Đơn mất mạng được giữ trong hàng đợi.
         private async void btnConfirm_Click(object sender, EventArgs e)
         {
             if (lstOrderedItems.Items.Count == 0)
@@ -394,15 +394,22 @@ namespace Client.Layout.Menu
                 return;
             }
 
-            btnConfirm.Enabled = false;
+            _submitting = true;
+            Enabled = false;
             Client.LayoutLogics.Order.SubmitOrderResult result;
             try
             {
                 result = await _orderLogic.SubmitAsync();
             }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Không gửi được món");
+                return;
+            }
             finally
             {
-                btnConfirm.Enabled = true;
+                _submitting = false;
+                Enabled = true;
             }
 
             if (!result.Ok)
@@ -411,113 +418,24 @@ namespace Client.Layout.Menu
                     "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            if (result.Queued)
-            {
-                MessageBox.Show(result.Error ?? "Đơn đã lưu, sẽ tự gửi khi có mạng.",
-                    "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-
-            int diemCongThem = (int)(_totalPrice / 10000m);
-            string email = MainForm.EmailHienTai;
-
-            if (!string.IsNullOrWhiteSpace(email))
-            {
-                int diemHienCo = MainForm.DanhSachDiemKhach.TryGetValue(email, out int currentPts) ? currentPts : 0;
-                int tongDiemMoi = diemHienCo + diemCongThem;
-                MainForm.DanhSachDiemKhach[email] = tongDiemMoi;
-
-                MessageBox.Show(
-                    $"Đã gửi {lstOrderedItems.Items.Count} món cho {TableName}.\n" +
-                    $"{lblTotalPrice.Text}\n\n" +
-                    $"Email tích điểm: {email}\n" +
-                    $"Số điểm vừa cộng thêm: +{diemCongThem} điểm\n" +
-                    $"Tổng điểm tích lũy mới: {tongDiemMoi} điểm",
-                    "Đã gửi order", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            else
-            {
-                MessageBox.Show(
-                    $"Đã gửi {lstOrderedItems.Items.Count} món cho {TableName}.\n{lblTotalPrice.Text}",
-                    "Đã gửi order", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-
+            MessageBox.Show(result.Queued ? result.Error : $"Đã gửi món cho {TableName}.", "Gọi món");
             DialogResult = DialogResult.OK;
             Close();
         }
 
-
-        // Xử lý nút Thanh toán
-        private async void btnPay_Click(object sender, EventArgs e)
+        private void btnPay_Click(object? sender, EventArgs e)
         {
-            if (OrderId is not int orderId)
+            if (_orderId is not int orderId) return;
+            if (lstOrderedItems.Items.Count != 0)
             {
-                MessageBox.Show(
-                    "Bàn này chưa có order trên Server để thanh toán.\nHãy gửi đơn (Xác nhận) trước, hoặc mở màn hình từ bàn đang có order.",
-                    "Chưa có order", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Hãy gửi hoặc xóa các món đang chọn trước khi thanh toán.");
                 return;
             }
-
-            using var paymentForm = new PaymentForm(orderId);
-            if (paymentForm.ShowDialog(this) != DialogResult.OK || paymentForm.Result is not { } pay)
-                return;   // người dùng hủy hoặc thanh toán thất bại
-
-            ShowLoyaltyPointsAfterPayment(pay);
-
+            using var payment = new PaymentForm(orderId);
+            if (payment.ShowDialog(this) != DialogResult.OK || payment.Result is not { } result) return;
+            MessageBox.Show($"Đã thanh toán. Tiền thối {FormatPrice(result.Change)}");
             DialogResult = DialogResult.OK;
             Close();
-        }
-
-        private static decimal ParsePrice(string priceText)
-        {
-            if (string.IsNullOrWhiteSpace(priceText))
-            {
-                return 0m;
-            }
-
-            StringBuilder digits = new StringBuilder();
-            foreach (char c in priceText)
-            {
-                if (char.IsDigit(c))
-                {
-                    digits.Append(c);
-                }
-            }
-
-            return decimal.TryParse(digits.ToString(), out decimal value) ? value : 0m;
-        }
-
-
-        // Tách từ btnConfirm_Click cũ để dùng chung cho cả luồng gửi order lẫn luồng thanh toán
-        private void ShowLoyaltyPointsAfterPayment(PaymentResult pay)
-        {
-            int diemCongThem = (int)(_totalPrice / 10000m);
-            string email = MainForm.EmailHienTai;
-            string changeText = pay.Change > 0 ? $"\nTiền thối: {MoneyFormat.Vnd(pay.Change)}" : "";
-
-            if (!string.IsNullOrWhiteSpace(email))
-            {
-                int diemHienCo = MainForm.DanhSachDiemKhach.TryGetValue(email, out int currentPts) ? currentPts : 0;
-                int tongDiemMoi = diemHienCo + diemCongThem;
-                MainForm.DanhSachDiemKhach[email] = tongDiemMoi;
-
-                MessageBox.Show(
-                    $"Thanh toán thành công cho {TableName}.\n{lblTotalPrice.Text}{changeText}\n\n" +
-                    $"Email tích điểm: {email}\n" +
-                    $"Số điểm vừa cộng thêm: +{diemCongThem} điểm\n" +
-                    $"Tổng điểm tích lũy mới: {tongDiemMoi} điểm",
-                    "Thanh toán thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            else
-            {
-                MessageBox.Show(
-                    $"Thanh toán thành công cho {TableName}.\n{lblTotalPrice.Text}{changeText}",
-                    "Thanh toán thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-        }
-
-        private void flpMonAn_Paint(object sender, PaintEventArgs e)
-        {
-
         }
     }
 }

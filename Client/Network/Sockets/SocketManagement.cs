@@ -1,4 +1,4 @@
-﻿using Client.Network.Orders;
+using Client.Network.Orders;
 using Client.Network.Sockets;
 using Shared.Protocol;
 namespace Client.Network.Socket;
@@ -57,14 +57,15 @@ internal static class SocketManager
 
         _connection = new SocketClient(options);
         _realtime = new RealtimeConnection(_connection);
-        _orders = new OrderSender(_connection, _realtime, new OrderStore(), new OrderStore(RejectedOrdersPath));
+        _orders = new OrderSender(_connection, _realtime, new OrderStore(Path.Combine(OrderFolder, "pending-orders.json")),
+            new OrderStore(Path.Combine(OrderFolder, "rejected-orders.json")));
         _connection.Start();
     }
 
     // Order bị Server từ chối được giữ lại ở đây, không xóa im lặng
-    private static string RejectedOrdersPath => Path.Combine(
+    private static string OrderFolder => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "QLQA", "rejected-orders.json");
+        Environment.GetEnvironmentVariable("QLQA_DEMO") == "1" ? "QLQA-Demo" : "QLQA");
 
     public static async Task StopAsync()
     {

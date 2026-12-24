@@ -1,10 +1,16 @@
-﻿using Shared.DTOs.Payment;
+using Shared.DTOs.Payment;
 
 namespace Client.Services
 {
     // Gọi API thanh toán của Server (Task 22).
     internal class PaymentService : ApiService
     {
+        public Task<LoyaltyBalance> BalanceAsync(string phone)
+            => PostAsync<LoyaltyBalance>("api/loyalty/balance", phone, default);
+
+        public Task<LoyaltyBalance> RedeemAsync(RewardRequest request)
+            => PostAsync<LoyaltyBalance>("api/loyalty/redeem", request, default);
+
         public Task<InvoiceDto> GetInvoiceAsync(int orderId, CancellationToken ct = default)
             => GetAsync<InvoiceDto>($"api/payments/order/{orderId}/invoice", ct);
 

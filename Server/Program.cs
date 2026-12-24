@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Options;
+using Microsoft.EntityFrameworkCore;
+using Server.Services.Payment;
+using Microsoft.Extensions.Options;
 using Server.Config.Extensions;
 using Server.Config.Options;
 using Server.Middleware;
@@ -36,6 +38,8 @@ builder.Services.AddScoped<EmployeeRepository>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<MenuRepository>();       // Task 15: thực đơn
 builder.Services.AddScoped<MenuService>();
+builder.Services.AddScoped<PaymentService>();
+builder.Services.Configure<VietQROptions>(builder.Configuration.GetSection(VietQROptions.SectionName));
 builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection(EmailOptions.SectionName));
 builder.Services.AddSingleton<EmailService>();
 builder.Services.AddMemoryCache();
@@ -67,9 +71,17 @@ builder.Services.AddSingleton<MenuCommandHandler>();
 builder.Services.AddSingleton<MessageRouter>();
 builder.Services.AddSingleton<TcpSocketServer>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<TcpSocketServer>());
-builder.Services.AddHostedService<DiscoveryResponder>();
+if (!builder.Configuration.GetValue<bool>("SocketServer:LoopbackOnly"))
+    builder.Services.AddHostedService<DiscoveryResponder>();
 
 var app = builder.Build();
+
+if (args.Contains("--migrate-only"))
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<RestaurantDbContext>().Database.MigrateAsync();
+    return;
+}
 
 await DbSeeder.SeedAsync(app.Services);
 

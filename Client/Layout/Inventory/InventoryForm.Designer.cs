@@ -1,8 +1,8 @@
-﻿namespace Client.Layout.Inventory
+namespace Client.Layout.Inventory
 {
     partial class InventoryForm
     {
-        private System.ComponentModel.IContainer? components = null;
+        private System.ComponentModel.IContainer components = null;
 
         protected override void Dispose(bool disposing)
         {
@@ -364,6 +364,57 @@
             Name = "InventoryForm";
             StartPosition = FormStartPosition.CenterParent;
             Text = "Kho nguyên liệu";
+            pnlTop.Dock = lblSummary.Dock = DockStyle.Top;
+            pnlTop.Height = 48;
+            pnlTop.Padding = new Padding(6);
+            lblSummary.Height = 38;
+            lblSummary.TextAlign = ContentAlignment.MiddleLeft;
+            lblAlert.AutoSize = true;
+            tabMain.Dock = tlpStock.Dock = plotStock.Dock = DockStyle.Fill;
+            tlpStock.ColumnCount = tlpStock.RowCount = 2;
+            tlpStock.RowStyles[1] = new RowStyle(SizeType.Absolute, 106);
+            tlpStock.SetColumnSpan(pnlIngEdit, 2);
+            dgvStock = NewGrid("dgvStock", Col("Name", "Nguyên liệu", 150), Col("Unit", "Đơn vị"),
+                Col("Quantity", "Tồn"), Col("Min", "Tối thiểu"), Col("Supplier", "Nhà cung cấp"), Col("Status", "Trạng thái"));
+            dgvMovements = NewGrid("dgvMovements", Col("Time", "Thời gian"), Col("Type", "Loại"),
+                Col("Ingredient", "Nguyên liệu"), Col("Quantity", "Số lượng"), Col("Cost", "Chi phí"),
+                Col("Supplier", "Nhà cung cấp"), Col("Staff", "Nhân viên"), Col("Note", "Ghi chú"));
+            dgvSuppliers = NewGrid("dgvSuppliers", Col("Name", "Nhà cung cấp"), Col("Phone", "Điện thoại"), Col("Address", "Địa chỉ"));
+            tlpStock.Controls.Add(dgvStock, 0, 0);
+            tabMove.Controls.Add(dgvMovements);
+            tabSupplier.Controls.Add(dgvSuppliers);
+            dgvMovements.BringToFront();
+            dgvSuppliers.BringToFront();
+            pnlIngEdit.Dock = DockStyle.Fill;
+            pnlMove.Dock = pnlSupEdit.Dock = DockStyle.Top;
+            pnlMove.Height = pnlSupEdit.Height = 110;
+            nudQty.Maximum = nudIngMin.Maximum = Shared.Constants.InventoryLimits.MaxQuantity;
+            nudQty.DecimalPlaces = nudIngMin.DecimalPlaces = 3;
+            nudCost.Maximum = Shared.Constants.InventoryLimits.MaxUnitCost;
+            foreach (var box in new[] { cmbIngSupplier, cmbIngredient, cmbMoveSupplier, cmbType })
+                box.DropDownStyle = ComboBoxStyle.DropDownList;
+            btnRefresh.Text = "Tải lại";
+            btnNewIngredient.Text = btnNewSupplier.Text = "Tạo mới";
+            btnSaveIngredient.Text = btnSaveSupplier.Text = "Lưu";
+            btnDeleteIngredient.Text = "Xóa";
+            btnMove.Text = "Ghi sổ";
+            void Fields(FlowLayoutPanel panel, params (string Label, Control Input)[] fields)
+            {
+                panel.AutoScroll = true;
+                panel.Padding = new Padding(4);
+                panel.Controls.Clear();
+                foreach (var (label, input) in fields)
+                {
+                    if (label.Length > 0) panel.Controls.Add(Lbl(label));
+                    panel.Controls.Add(input);
+                }
+            }
+            Fields(pnlIngEdit, ("Tên", txtIngName), ("Đơn vị", txtIngUnit), ("Tối thiểu", nudIngMin),
+                ("Nhà cung cấp", cmbIngSupplier), ("", btnSaveIngredient), ("", btnNewIngredient), ("", btnDeleteIngredient));
+            Fields(pnlMove, ("Nguyên liệu", cmbIngredient), ("Loại", cmbType), ("Số lượng", nudQty),
+                ("Đơn giá", nudCost), ("Nhà cung cấp", cmbMoveSupplier), ("Ghi chú", txtNote), ("", btnMove));
+            Fields(pnlSupEdit, ("Tên", txtSupName), ("Điện thoại", txtSupPhone), ("Địa chỉ", txtSupAddress),
+                ("", btnSaveSupplier), ("", btnNewSupplier));
             pnlTop.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)nudIngMin).EndInit();
             pnlIngEdit.ResumeLayout(false);

@@ -1,4 +1,4 @@
-﻿using System.Windows.Forms;
+using System.Windows.Forms;
 
 namespace Client.Layout
 {
@@ -16,7 +16,7 @@ namespace Client.Layout
             // 
             // MainLayout
             // 
-            BackgroundImage = (Image)resources.GetObject("$this.BackgroundImage");
+            BackgroundImage = resources.GetObject("$this.BackgroundImage") as Image;
             BackgroundImageLayout = ImageLayout.Zoom;
             ClientSize = new Size(892, 510);
             DoubleBuffered = true;

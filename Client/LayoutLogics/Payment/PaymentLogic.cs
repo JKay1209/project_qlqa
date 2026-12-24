@@ -1,4 +1,4 @@
-﻿using Client.Network.Http;
+using Client.Network.Http;
 using Client.Services;
 using Shared.DTOs.Payment;
 using Shared.Enums;
@@ -32,6 +32,8 @@ internal readonly record struct CashCalculation(bool Enough, decimal Change, dec
 
 internal sealed class PaymentLogic
 {
+    public string? CustomerPhone { get; set; }
+    public decimal? ExpectedTotal { get; set; }
     private readonly PaymentService _payments = new();
 
     // Khớp [Authorize] của PaymentController.
@@ -61,7 +63,7 @@ internal sealed class PaymentLogic
     public Task<Result<PaymentResult>> PayCashAsync(int orderId, decimal amountPaid, CancellationToken ct = default)
         => PayAsync(orderId, PaymentMethod.Cash, amountPaid, ct);
 
-    // VietQR: thu ngân đã thấy tiền về tài khoản. Server tự lấy tổng tiền, AmountPaid không dùng đến.
+    // VietQR: thu ngân đã thấy tiền về tài khoản. Server đối chiếu số tiền đã xác nhận.
     public Task<Result<PaymentResult>> ConfirmTransferAsync(int orderId, decimal total, CancellationToken ct = default)
         => PayAsync(orderId, PaymentMethod.Transfer, total, ct);
 
@@ -70,7 +72,7 @@ internal sealed class PaymentLogic
         if (method == PaymentMethod.Cash && amount < 0)
             return Result<PaymentResult>.Fail("Số tiền khách đưa không hợp lệ.");
 
-        var result = await RunAsync(() => _payments.PayAsync(new PaymentRequest(orderId, method, amount), ct));
+        var result = await RunAsync(() => _payments.PayAsync(new PaymentRequest(orderId, method, amount, ExpectedTotal, CustomerPhone), ct));
         if (result.Ok || !result.Uncertain)
             return result;
 

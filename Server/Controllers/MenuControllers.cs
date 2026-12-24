@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 using Server.Services.Menu;
@@ -11,7 +11,7 @@ namespace Server.Controllers;
 [ApiController]
 [Route("api/menu")]
 [Authorize]
-public class MenuController(MenuService menu, IWebHostEnvironment env) : ControllerBase
+public class MenuController(Server.Network.Menu.IMenuBackend catalog, MenuService menu, IWebHostEnvironment env) : ControllerBase
 {
     private const int MaxSearchLength = 100;
     private static readonly FileExtensionContentTypeProvider Mime = new();
@@ -28,7 +28,7 @@ public class MenuController(MenuService menu, IWebHostEnvironment env) : Control
         if (search is { Length: > MaxSearchLength })
             return BadRequest(new ErrorResponse($"Từ khóa tối đa {MaxSearchLength} ký tự."));
 
-        return Ok(await menu.GetMenuAsync(categoryId, search, onlyAvailable, ct));
+        return Ok(await catalog.GetMenuAsync(new(categoryId, search, onlyAvailable), ct));
     }
 
     // GET /api/menu/{id}/image  — ImageUrl trong DB là TÊN FILE nằm trong App_Data/menu-images
@@ -49,9 +49,6 @@ public class MenuController(MenuService menu, IWebHostEnvironment env) : Control
         if (!Mime.TryGetContentType(name, out string? contentType)) contentType = "application/octet-stream";
 
         Response.Headers.CacheControl = "private, max-age=3600";
-        return PhysicalFile(path, contentType,
-            lastModified: System.IO.File.GetLastWriteTimeUtc(path),
-            entityTag: null,
-            enableRangeProcessing: true);   // hỗ trợ tải theo khối / tải tiếp
+        return PhysicalFile(path, contentType, enableRangeProcessing: true);   // hỗ trợ tải theo khối / tải tiếp
     }
 }
