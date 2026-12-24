@@ -1,4 +1,4 @@
-﻿using Client.Layout.Auth;
+using Client.Layout.Auth;
 using Client.Layout.Inventory;
 using Client.Layout.Menu;
 using Client.Layout.Simulation;
@@ -21,10 +21,6 @@ namespace Client.Layout
     public partial class MainForm : Form
     {
         private readonly InventoryLogic _stockLogic = new();
-        public static string EmailHienTai = "";
-        public static Dictionary<string, string> MapTaiKhoanEmail = new Dictionary<string, string>();
-        public static Dictionary<string, int> DanhSachDiemKhach = new Dictionary<string, int>();
-
         public MainForm() : this(string.Empty)
         {
         }
@@ -35,6 +31,35 @@ namespace Client.Layout
             lblWelcome.Text = string.IsNullOrWhiteSpace(tenDangNhap)
                 ? "Xin chào, Quản trị viên"
                 : "Xin chào, " + tenDangNhap.Trim();
+            var role = SessionManager.Role;
+            btnSelectTable.Visible = role is UserRole.Admin or UserRole.Manager or UserRole.Waiter or UserRole.Cashier;
+            btnLoyalty.Visible = LayoutLogics.Payment.PaymentLogic.CanPay(role);
+            btnMenu.Text = "Xem thực đơn";
+            var modules = new FlowLayoutPanel { Location = new Point(605, 48), Size = new Size(225, 460), AutoScroll = true };
+            Controls.Add(modules);
+            MinimumSize = Size;
+            void LayoutModules()
+            {
+                int width = modules.Controls.Count == 0 ? pnlMain.Width : pnlMain.Width + modules.Width + 20;
+                pnlMain.Left = Math.Max(0, (ClientSize.Width - width) / 2);
+                pnlMain.Top = Math.Max(0, (ClientSize.Height - pnlMain.Height) / 2);
+                modules.Location = new Point(pnlMain.Right + 20, pnlMain.Top);
+            }
+            Resize += (_, _) => LayoutModules();
+            void AddModule(string title, Func<Form> create)
+            {
+                var button = new Button { Text = title, Size = new Size(195, 47), Margin = new Padding(6),
+                    BackColor = Color.White, ForeColor = Color.FromArgb(80, 47, 30), FlatStyle = FlatStyle.Flat };
+                button.Click += (_, _) => { using var form = create(); form.ShowDialog(this); };
+                modules.Controls.Add(button);
+            }
+            if (LayoutLogics.Kitchen.KitchenLogic.CanOperate) AddModule("Bếp", () => new Kitchen.KitchenForm());
+            if (InventoryLogic.CanView(role)) AddModule("Kho nguyên liệu", () => new InventoryForm());
+            if (IncomeReportLogic.CanView(role)) AddModule("Báo cáo doanh thu", () => new IncomeReport.IncomeReportForm());
+            if (SimulationLogic.CanView(role)) AddModule("Mô phỏng kinh doanh", () => new SimulationForm());
+            if (LayoutLogics.Menu.MenuLogic.CanManage) AddModule("Thực đơn và ưu đãi", () => new CatalogForm());
+            if (role == UserRole.Admin) AddModule("Tạo tài khoản", () => new RegisterForm());
+            LayoutModules();
             if (InventoryLogic.CanView(SessionManager.Role))
             {
                 // Nhận cảnh báo ở bất kỳ màn hình nào, không cần mở form kho
@@ -66,7 +91,6 @@ namespace Client.Layout
 
             btnLogout.Enabled = false;
             await new AuthLogic().LogoutAsync();
-            EmailHienTai = "";
 
             var login = Application.OpenForms.OfType<LoginForm>().FirstOrDefault();
             foreach (Form openForm in Application.OpenForms.Cast<Form>().ToList())

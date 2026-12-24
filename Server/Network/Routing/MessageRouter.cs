@@ -1,4 +1,4 @@
-﻿using Server.Network.Menu;
+using Server.Network.Menu;
 using Server.Network.Tcp;
 using Shared.DTOs.Common;
 using Shared.DTOs.Inventory;
@@ -52,9 +52,9 @@ public sealed class MessageRouter(
             return;
         }
 
-        if (command is not (Protocol.Order or Protocol.Item or Protocol.Table
+        if (!hasId || (!Protocol.MenuCommands.Contains(command) && command is not (Protocol.Order or Protocol.Item or Protocol.Table
                 or Protocol.MergeTables or Protocol.SplitTable
-                or Protocol.LockTables or Protocol.UnlockTables) || !hasId)
+                or Protocol.LockTables or Protocol.UnlockTables)))
         {
             Reply(Failure(Protocol.Error, "Lệnh không hợp lệ."));
             return;
@@ -62,6 +62,12 @@ public sealed class MessageRouter(
 
         try
         {
+            if (Protocol.MenuCommands.Contains(command))
+            {
+                await menuHandler.HandleAsync(user, command, id, parts[2], emit, Reply, ct);
+                return;
+            }
+            using var lease = await RestaurantGate.EnterAsync(ct);
             switch (command)
             {
                 case Protocol.Order: await OrderAsync(user, id, parts[2], emit, Reply, ct); break;
@@ -126,7 +132,6 @@ public sealed class MessageRouter(
             var s = await backend.GetSnapshotAsync(ct);
             reply(Message(Protocol.Tables, s.Tables));
             reply(Message(Protocol.Orders, s.Orders));
-            reply(Message(Protocol.Orders, s.Orders));
             reply(Message(Protocol.Locks, locks.Snapshot()));   // Task 21: client mới vào thấy ngay bàn đang khóa
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
@@ -157,6 +162,8 @@ public sealed class MessageRouter(
         if (request.Items.Any(i => i.Note?.Length > 300))
             throw new RouteRejectedException("Ghi chú tối đa 300 ký tự.");
 
+        if (locks.Snapshot().Any(l => l.TableId == request.TableId && l.ExpiresAt > DateTime.UtcNow))
+            throw new RouteRejectedException("Bàn đang được gộp hoặc tách.");
         var result = await backend.CreateOrderAsync(user, request, ct);
 
         try { processed.Add(id); }
@@ -166,6 +173,7 @@ public sealed class MessageRouter(
         emit(new Outbound(Message(Protocol.OrderNew, result.NewItems), Audience: RoutingRules.ReceivesNewOrder));
         if (result.TableChange is not null)
             emit(TableStatusMessage(result.TableChange));
+        emit(RefreshMessage());
     }
 
     private async Task ItemAsync(SessionUser user, Guid id, string json,
@@ -179,6 +187,7 @@ public sealed class MessageRouter(
 
         reply($"{Protocol.Ack}|{id:N}");
         emit(new Outbound(Message(Protocol.ItemStatus, result.Event), Audience: RoutingRules.ReceivesItemStatus));
+        if (change.NewStatus == Shared.Enums.ItemStatus.Cancelled) emit(RefreshMessage());
     }
 
     private async Task TableAsync(SessionUser user, Guid id, string json,
@@ -188,6 +197,8 @@ public sealed class MessageRouter(
         if (!Enum.IsDefined(change.NewStatus))
             throw new RouteRejectedException("Trạng thái bàn không hợp lệ.");
 
+        if (locks.Snapshot().Any(l => l.TableId == change.TableId && l.ExpiresAt > DateTime.UtcNow))
+            throw new RouteRejectedException("Bàn đang được gộp hoặc tách.");
         var result = await backend.ChangeTableStatusAsync(user, change, ct);
 
         reply($"{Protocol.Ack}|{id:N}");

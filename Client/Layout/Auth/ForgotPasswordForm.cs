@@ -1,4 +1,4 @@
-﻿using Client.Services;
+using Client.Services;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -84,13 +84,8 @@ namespace Client.Layout.Auth
                 MessageBox.Show(
                     "OTP hợp lệ");
 
-                ResetPasswordForm frm =
-                    new ResetPasswordForm(
-                        _resetToken);
-
-                frm.Show();
-
-                this.Hide();
+                using var frm = new ResetPasswordForm(_resetToken);
+                if (frm.ShowDialog(this) == DialogResult.OK) Close();
             }
             catch (Exception ex)
             {

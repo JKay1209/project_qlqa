@@ -88,12 +88,12 @@ namespace Client.Layout.Auth
             return new Region(path);
         }
 
-        private void FormDangNhap_Resize(object sender, EventArgs e)
+        private void FormDangNhap_Resize(object? sender, EventArgs e)
         {
             CenterPanel();
         }
 
-        private async void btnLogin_Click(object sender, EventArgs e)
+        private async void btnLogin_Click(object? sender, EventArgs e)
         {
             string user = txtUser.Text.Trim();
             string pass = txtPass.Text;
@@ -118,19 +118,6 @@ namespace Client.Layout.Auth
 
                 if (result.Ok)
                 {
-                    if (MainForm.MapTaiKhoanEmail.TryGetValue(user, out string? email) && !string.IsNullOrWhiteSpace(email))
-                    {
-                        MainForm.EmailHienTai = email;
-                    }
-                    else
-                    {
-                        MainForm.EmailHienTai = user;
-                        if (!MainForm.DanhSachDiemKhach.ContainsKey(MainForm.EmailHienTai))
-                        {
-                            MainForm.DanhSachDiemKhach[MainForm.EmailHienTai] = 0;
-                        }
-                    }
-
                     MessageBox.Show("Đăng nhập thành công");
 
                     MainForm frm = new MainForm(user);

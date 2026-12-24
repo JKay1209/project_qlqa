@@ -1,4 +1,4 @@
-﻿using Client.Helpers;
+using Client.Helpers;
 using Client.LayoutLogics.Inventory;
 using Shared.DTOs.Inventory;
 using System.Media;
@@ -63,7 +63,8 @@ namespace Client.Layout.Inventory
             dgvMovements.DataSource = data.Movements;
             BindOptions(cmbIngredient, data.IngredientOptions);
             BindOptions(cmbMoveSupplier, data.SupplierOptions);
-            BindOptions(cmbIngSupplier, data.SupplierOptions);
+            BindOptions(cmbIngSupplier, data.SupplierOptions.ToList());
+            FillIngredientEditor();
             InventoryChartHelper.Draw(plotStock, data.Chart);
         }
 

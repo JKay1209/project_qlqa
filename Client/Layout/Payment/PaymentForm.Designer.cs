@@ -1,4 +1,4 @@
-﻿namespace Client.Layout.Payment
+namespace Client.Layout.Payment
 {
     partial class PaymentForm
     {
@@ -87,7 +87,7 @@
             {
                 Name = "btnConfirm",
                 Text = "Xác nhận thanh toán",
-                Location = new Point(16, 240),
+                Location = new Point(16, 292),
                 Width = 170,
                 Height = 36
             };
@@ -96,7 +96,7 @@
             {
                 Name = "btnCancel",
                 Text = "Hủy",
-                Location = new Point(196, 240),
+                Location = new Point(196, 292),
                 Width = 80,
                 Height = 36
             };
@@ -105,7 +105,7 @@
             SuspendLayout();
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(360, 320);
+            ClientSize = new Size(360, 350);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;

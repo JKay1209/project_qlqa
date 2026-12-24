@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Server.Models.Entities;
 using Server.Models.Entities.Inventory;
 using Server.Security;
@@ -18,11 +18,13 @@ public static class DbSeeder
         var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DbSeeder");
 
         await SeedAdminAsync(db, hasher, config, logger);
-        await SeedStaffAccountsAsync(db, hasher, logger);   // Manager, Cashier, Kitchen, Waiter
+        if (config.GetValue<bool>("Seed:DemoStaff"))
+            await SeedStaffAccountsAsync(db, hasher, logger);   // Manager, Cashier, Kitchen, Waiter
         await SeedTablesAsync(db);
         await SeedMenuAsync(db);
         await SeedInventoryAsync(db);
-        await SeedOldInvoicesAsync(db, logger);             // phải chạy SAU Tables + Menu + Staff
+        if (config.GetValue<bool>("Seed:DemoInvoices"))
+            await SeedOldInvoicesAsync(db, logger);             // phải chạy SAU Tables + Menu + Staff
     }
 
     // Tạo tài khoản admin đầu tiên nếu bảng Users còn trống.
@@ -75,9 +77,7 @@ public static class DbSeeder
         }
 
         await db.SaveChangesAsync();
-        logger.LogWarning(
-            "Đã tạo 4 tài khoản mẫu: \n manager1/Manager@123, \n cashier1/Cashier@123, \n " +
-            "kitchen1/Kitchen@123, \n waiter1/Waiter@123");
+        logger.LogWarning("Đã tạo tài khoản nhân viên mẫu cho môi trường thử nghiệm.");
     }
 
     // Tạo 10 bàn mẫu nếu bảng Tables còn trống.
@@ -177,7 +177,7 @@ public static class DbSeeder
         var items = await db.MenuItems.OrderBy(m => m.MenuItemId).ToListAsync();
         var waiter = await db.Users.FirstOrDefaultAsync(u => u.RoleId == (int)UserRole.Waiter);
 
-        if (tables.Count < 3 || items.Count < 5 || waiter is null)
+        if (tables.Count < 3 || items.Count < 8 || waiter is null)
         {
             logger.LogWarning("Bỏ qua seed hóa đơn cũ: thiếu dữ liệu Tables/MenuItems/Waiter làm nền.");
             return;

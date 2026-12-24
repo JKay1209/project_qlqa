@@ -2,7 +2,9 @@
 
 Ứng dụng quản lý nhà hàng theo mô hình **Client – Server**: ứng dụng desktop Windows Forms cho nhân viên (phục vụ, thu ngân, bếp, quản lý) kết nối tới một Web API xây dựng bằng ASP.NET Core.
 
-> **Trạng thái:** đang phát triển. Hiện đã hoàn thiện phần **xác thực tài khoản** (đăng nhập, đăng ký, quên mật khẩu qua OTP email). Các module bàn, thực đơn, đơn hàng, thanh toán, bếp và SignalR mới ở mức khung (file đã tạo, chưa có nội dung).
+> **Chạy thử trên Windows với SQL Server cục bộ**
+> Mở PowerShell tại thư mục dự án, chạy `.\Start-Demo.ps1` rồi đăng nhập bằng `manager1` / `Manager@123`. Script dùng riêng database `QLQA_Demo_Local`.
+> Xem [báo cáo sửa lỗi, kiểm thử và nâng cấp](docs/Bao-cao-sua-loi.md) trước khi dùng dữ liệu hiện có.
 
 ---
 
@@ -27,21 +29,14 @@
 **Đã có**
 
 - Đăng nhập, trả về JWT (hết hạn sau 480 phút, cấu hình được).
-- Đăng ký tài khoản. Người dùng công khai luôn được cấp vai trò `Waiter`; chỉ `Admin` đã đăng nhập mới chọn được vai trò khác.
+- Đăng ký tài khoản. Người dùng công khai luôn được cấp vai trò `Customer`; chỉ `Admin` đã đăng nhập mới chọn được vai trò khác.
 - Quên mật khẩu: gửi mã OTP qua email → xác thực OTP → đặt lại mật khẩu (giới hạn số lần nhập sai).
 - Lấy thông tin người dùng hiện tại (`/api/auth/me`).
 - Băm mật khẩu, middleware bắt lỗi tập trung.
 - Tự động seed tài khoản admin, 10 bàn, và thực đơn mẫu khi chạy lần đầu.
-- TCP socket server nền (cổng `9000`) – bản thử nghiệm: `PING` → `PONG`, còn lại trả `ECHO: <nội dung>`.
-
-**Dự kiến** (đã có khung thư mục, xem file `structure_*.md`)
-
-- Quản lý bàn: mở, gộp, chuyển bàn.
-- Quản lý thực đơn và danh mục.
-- Gọi món, gửi đơn xuống bếp, theo dõi trạng thái món.
-- Thanh toán (tiền mặt / thẻ / chuyển khoản).
-- Màn hình bếp và thông báo thời gian thực qua SignalR.
-- Quản lý nhân viên.
+- TCP thời gian thực cho bàn, gọi món, bếp, danh mục và khuyến mãi.
+- Thanh toán tiền mặt, xác nhận chuyển khoản, tích và đổi điểm theo số điện thoại.
+- Kho, báo cáo doanh thu, mô phỏng và điều hướng theo vai trò.
 
 ## Công nghệ
 
@@ -142,13 +137,7 @@ Lần chạy đầu tiên, server tự tạo dữ liệu mẫu (xem [Dữ liệu
 
 ### 5. Cấu hình địa chỉ Server cho Client
 
-Mở `Client/Network/HttpClientManager.cs` và đổi `BaseAddress` cho khớp với server của bạn. Hiện đang là một địa chỉ ngrok:
-
-```csharp
-BaseAddress = new Uri("https://reawake-judiciary-thread.ngrok-free.dev/")
-```
-
-Khi chạy local, đổi thành `https://localhost:51279/` (hoặc `http://localhost:51280/`).
+Client mặc định gọi `http://localhost:51280/`. Đặt biến môi trường `QLQA_API_URL` nếu dùng địa chỉ khác. Dùng HTTPS khi kết nối từ máy khác. Đặt `QLQA_AES_KEY` trùng với `SocketServer:AesKey` của server. Có thể chỉ định `QLQA_SERVER_HOST` và `QLQA_SERVER_PORT` để bỏ qua tự dò TCP.
 
 ### 6. Chạy Client
 
@@ -205,6 +194,7 @@ Enum được serialize dạng chuỗi (ví dụ `"Waiter"`) ở cả Server l�
 | Cashier | 3 |
 | Kitchen | 4 |
 | Waiter | 5 |
+| Customer | 6 |
 
 Giá trị trùng với bảng `Roles` trong cơ sở dữ liệu.
 
@@ -222,13 +212,10 @@ Khi bảng còn trống, server tự seed:
 - [x] Cơ sở dữ liệu và migration (users, roles, tables, menu, orders, payments, password reset)
 - [x] Đăng nhập, đăng ký, JWT
 - [x] Quên mật khẩu bằng OTP email
-- [x] TCP socket server (bản thử nghiệm)
-- [ ] Quản lý bàn
-- [ ] Quản lý thực đơn
-- [ ] Gọi món và đơn hàng
-- [ ] Thanh toán
-- [ ] Màn hình bếp
-- [ ] Thông báo real-time (SignalR)
+- [x] TCP và thông báo thời gian thực
+- [x] Quản lý bàn và thực đơn
+- [x] Gọi món và màn hình bếp
+- [x] Thanh toán, điểm, kho, báo cáo và mô phỏng
 - [ ] Quản lý nhân viên và phân quyền chi tiết
 
 ## Lưu ý bảo mật

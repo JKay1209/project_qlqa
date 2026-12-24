@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Options;
 using Server.Config.Options;
 using Server.Network.Routing;
 using Shared.DTOs.Common;
@@ -75,7 +75,7 @@ public class TcpSocketServer(
         try
         {
             // 3. bind() + listen()
-            listener.Bind(new IPEndPoint(IPAddress.Any, _opt.Port));
+            listener.Bind(new IPEndPoint(_opt.LoopbackOnly ? IPAddress.Loopback : IPAddress.Any, _opt.Port));
             listener.Listen(_opt.Backlog);
         }
         catch (SocketException ex)

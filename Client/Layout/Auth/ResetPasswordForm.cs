@@ -1,4 +1,4 @@
-﻿using Client.Services;
+using Client.Services;
 using System;
 using System.Windows.Forms;
 
@@ -38,11 +38,8 @@ namespace Client.Layout.Auth
                 MessageBox.Show(
                     "Đổi mật khẩu thành công.");
 
-                LoginForm loginForm = new LoginForm();
-
-                loginForm.Show();
-
-                this.Close();
+                DialogResult = DialogResult.OK;
+                Close();
             }
             catch (Exception ex)
             {

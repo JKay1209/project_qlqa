@@ -50,6 +50,7 @@ internal sealed class TableLogic : IDisposable
         _rt = SocketManager.Realtime;
         _rt.TablesLoaded += OnTablesLoaded;
         _rt.OrdersLoaded += OnOrdersLoaded;
+        _rt.ItemStatusChanged += OnItemStatusChanged;
         _rt.TableStatusChanged += OnTableStatusChanged;
         _rt.TableLocksChanged += OnLocksChanged;
         _rt.RefreshRequested += OnRefreshRequested;
@@ -61,6 +62,7 @@ internal sealed class TableLogic : IDisposable
         if (_rt is null) return;
         _rt.TablesLoaded -= OnTablesLoaded;
         _rt.OrdersLoaded -= OnOrdersLoaded;
+        _rt.ItemStatusChanged -= OnItemStatusChanged;
         _rt.TableStatusChanged -= OnTableStatusChanged;
         _rt.TableLocksChanged -= OnLocksChanged;
         _rt.RefreshRequested -= OnRefreshRequested;
@@ -196,7 +198,23 @@ internal sealed class TableLogic : IDisposable
         lock (_gate)
             _openOrders = orders
                 .Where(o => o.Status is not (OrderStatus.Paid or OrderStatus.Cancelled))
-                .ToDictionary(o => o.TableId);
+                .GroupBy(o => o.TableId)
+                .ToDictionary(g => g.Key, g => g.OrderByDescending(o => o.Id).First());
+        Changed?.Invoke();
+    }
+
+    private void OnItemStatusChanged(ItemStatusChangedEvent change)
+    {
+        lock (_gate)
+        {
+            var order = _openOrders.Values.FirstOrDefault(o => o.Id == change.OrderId);
+            if (order is null || change.DetailIds is null) return;
+            _openOrders[order.TableId] = order with
+            {
+                Items = order.Items.Select(i => change.DetailIds.Contains(i.DetailId)
+                    ? i with { Status = change.NewStatus } : i).ToList()
+            };
+        }
         Changed?.Invoke();
     }
 

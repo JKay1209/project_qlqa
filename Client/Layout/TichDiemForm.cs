@@ -1,4 +1,5 @@
-﻿using System;
+using Shared.DTOs.Payment;
+using System;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
@@ -7,65 +8,48 @@ namespace Client.Layout
 {
     public partial class TichDiemForm : Form
     {
+        private readonly Client.Services.PaymentService _service = new();
+        private readonly TextBox _phone = new() { PlaceholderText = "Số điện thoại khách", MaxLength = 12, Width = 150, Location = new Point(20, 36) };
+
         public TichDiemForm()
         {
             InitializeComponent();
+            lblEmailKhach.Visible = false;
+            var lookup = new Button { Text = "Tra cứu", Location = new Point(178, 35), Size = new Size(94, 28) };
+            pnlHeader.Controls.AddRange([_phone, lookup]);
+            _phone.TextChanged += (_, _) => lblDiemHienTai.Text = "Chưa tra cứu";
+            lookup.Click += async (_, _) => await UpdateBalanceAsync(null);
         }
 
         private void TichDiemForm_Load(object sender, EventArgs e)
         {
-            CapNhatThongTinKhach();
-            NapDanhSachMonDoiDiem();
-        }
-
-        private void CapNhatThongTinKhach()
-        {
-            string email = MainForm.EmailHienTai?.Trim() ?? "";
-            lblEmailKhach.Text = string.IsNullOrEmpty(email)
-                ? "Email: Chưa đăng nhập"
-                : $"Email: {email}";
-
-            int diemHienTai = LayDiemHienTai();
-            lblDiemHienTai.Text = $"Điểm hiện có: {diemHienTai}";
-        }
-
-        private int LayDiemHienTai()
-        {
-            string email = MainForm.EmailHienTai?.Trim() ?? "";
-            if (!string.IsNullOrEmpty(email) && MainForm.DanhSachDiemKhach.TryGetValue(email, out int diem))
+            for (int i = 0; i < Rewards.Catalog.Length; i++)
             {
-                return diem;
-            }
-            return 0;
-        }
-
-        private void NapDanhSachMonDoiDiem()
-        {
-            flpQuaDoiDiem.Controls.Clear();
-
-            (string tenMon, int diemCanDoi, string tenFileAnh)[] danhSachQua =
-                {
-                    ("Nước suối Aquafina / Lavie", 10, "nuoc_suoi.png"),
-                    ("Coca-Cola (Lon)", 15, "cocacola.png"),
-                    ("Bia Tiger Bạc (Lon)", 20, "bia_tiger_bac.png"),
-                    ("Bia Heineken Silver (Lon)", 22, "bia_heineken_silver.png"),
-                    ("Strongbow Táo / Dâu (Chai)", 25, "strongbow.png"),
-                    ("Đậu hũ chiên giòn mắm hành", 35, "dau_hu_mam_hanh.jpg"),
-                    ("Khoai tây chiên bơ tỏi", 35, "khoai_tay_bo_toi.jpg"),
-                    ("Chân gà sả tắc", 50, "chan_ga_sa_tac.jpg"),
-                    ("Nghêu hấp sả ớt", 50, "ngheu_hap_sa.jpg"),
-                    ("Cơm chiên hải sản", 60, "com_chien_hai_san.jpg"),
-                    ("Gỏi xoài khô cá sặc", 60, "goi_xoai_ca_sac.jpg"),
-                    ("Lẩu gà lá é", 160, "lau_ga_la_e.jpg")
-                };
-
-            foreach (var qua in danhSachQua)
-            {
-                flpQuaDoiDiem.Controls.Add(TaoTheDoiDiem(qua.tenMon, qua.diemCanDoi, qua.tenFileAnh));
+                var gift = Rewards.Catalog[i];
+                flpQuaDoiDiem.Controls.Add(TaoTheDoiDiem(i, gift.Name, gift.Cost, gift.Image));
             }
         }
 
-        private Panel TaoTheDoiDiem(string tenMon, int diemCanDoi, string tenFileAnh)
+        private async Task UpdateBalanceAsync(int? rewardId)
+        {
+            string phone = _phone.Text.Trim();
+            if (!Rewards.ValidPhone(phone)) { MessageBox.Show("Nhập 9–12 chữ số."); return; }
+            if (rewardId is int id && MessageBox.Show($"Đổi {Rewards.Catalog[id].Name} cho {phone}?",
+                "Xác nhận đổi quà", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            Enabled = false;
+            try
+            {
+                var balance = rewardId is int gift
+                    ? await _service.RedeemAsync(new(phone, gift, Guid.NewGuid()))
+                    : await _service.BalanceAsync(phone);
+                lblDiemHienTai.Text = $"{balance.Points:N0} điểm";
+                if (rewardId.HasValue) MessageBox.Show("Đã đổi quà thành công.");
+            }
+            catch (Exception ex) { MessageBox.Show(ex.Message + " Vui lòng tra cứu lại trước khi đổi tiếp."); }
+            finally { if (!IsDisposed) Enabled = true; }
+        }
+
+        private Panel TaoTheDoiDiem(int rewardId, string tenMon, int diemCanDoi, string tenFileAnh)
         {
             var card = new Panel
             {
@@ -87,7 +71,9 @@ namespace Client.Layout
             if (File.Exists(duongDanAnh))
             {
                 using var fs = new FileStream(duongDanAnh, FileMode.Open, FileAccess.Read);
-                picAnh.Image = Image.FromStream(fs);
+                using var source = Image.FromStream(fs);
+                picAnh.Image = new Bitmap(source);
+                picAnh.Disposed += (_, _) => picAnh.Image?.Dispose();
             }
 
             var lblTenMon = new Label
@@ -123,35 +109,7 @@ namespace Client.Layout
             };
             btnDoiMon.FlatAppearance.BorderSize = 0;
 
-            btnDoiMon.Click += (_, _) =>
-            {
-                string email = MainForm.EmailHienTai?.Trim() ?? "";
-                int diemHienTai = LayDiemHienTai();
-
-                if (diemHienTai >= diemCanDoi)
-                {
-                    int diemConLai = diemHienTai - diemCanDoi;
-                    if (!string.IsNullOrEmpty(email))
-                    {
-                        MainForm.DanhSachDiemKhach[email] = diemConLai;
-                    }
-                    lblDiemHienTai.Text = $"Điểm hiện có: {diemConLai}";
-                    MessageBox.Show(
-                        $"Đổi món \"{tenMon}\" thành công!\nSố điểm còn lại: {diemConLai} điểm.",
-                        "Đổi điểm thành công",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information);
-                }
-                else
-                {
-                    MessageBox.Show(
-                        "Bạn chưa đủ điểm để đổi món này!",
-                        "Thông báo",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-                }
-            };
-
+            btnDoiMon.Click += async (_, _) => await UpdateBalanceAsync(rewardId);
             card.Controls.Add(picAnh);
             card.Controls.Add(lblTenMon);
             card.Controls.Add(lblDiemCan);

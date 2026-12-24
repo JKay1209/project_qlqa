@@ -94,6 +94,10 @@ public sealed class PaymentService(
         if (request.Method == PaymentMethod.Cash && request.AmountPaid is < 0 or > 100_000_000_000m)
             throw new PaymentException(ErrorCode.InvalidRequest, "Số tiền khách đưa không hợp lệ.");
 
+        using var lease = await RestaurantGate.EnterAsync(ct);
+        var phone = request.CustomerPhone?.Trim();
+        if (!string.IsNullOrEmpty(phone) && !Rewards.ValidPhone(phone))
+            throw new PaymentException(ErrorCode.InvalidRequest, "Số điện thoại cần 9–12 chữ số.");
         TableChangedEvent? tableChange = null;
         PaymentCompletedEvent? completed = null;
         PaymentResult result = null!;
@@ -108,6 +112,9 @@ public sealed class PaymentService(
             var order = await LoadOrderForPaymentAsync(request.OrderId, track: true, ct);
             decimal total = TotalOf(order);
 
+            if ((request.ExpectedTotal.HasValue && request.ExpectedTotal != total) ||
+                (request.Method == PaymentMethod.Transfer && request.AmountPaid != total))
+                throw new PaymentException(ErrorCode.Conflict, "Tổng tiền đã thay đổi. Hãy mở lại hóa đơn và kiểm tra số tiền thực nhận.");
             decimal change = 0;
             if (request.Method == PaymentMethod.Cash)
             {
@@ -150,6 +157,12 @@ public sealed class PaymentService(
             }
 
             await db.SaveChangesAsync(ct);
+            if (!string.IsNullOrEmpty(phone))
+            {
+                var points = (long)decimal.Floor(total / 10000m);
+                await db.Database.ExecuteSqlInterpolatedAsync(
+                    $"INSERT INTO LoyaltyEntries (Phone, PaymentId, Points) VALUES ({phone}, {payment.PaymentId}, {points})", ct);
+            }
             await tx.CommitAsync(ct);
 
             completed = new PaymentCompletedEvent(order.OrderId, order.TableId, request.Method, total, now);

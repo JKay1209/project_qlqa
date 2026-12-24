@@ -1,4 +1,4 @@
-﻿using Client.LayoutLogics.Payment;
+using Client.LayoutLogics.Payment;
 using Client.Helpers;
 using Shared.DTOs.Payment;
 
@@ -11,6 +11,9 @@ namespace Client.Layout.Payment
         private readonly PaymentLogic _logic = new();
         private readonly int _orderId;
         private decimal _total;
+        private readonly TextBox _phone = new() { PlaceholderText = "SĐT khách tích điểm (tùy chọn)", MaxLength = 12 };
+        private readonly ListBox _lines = new() { HorizontalScrollbar = true };
+        private bool _paying, _loaded, _qrReady;
 
         /// <summary>Kết quả thanh toán khi đóng form bằng OK (null nếu hủy/thất bại).</summary>
         public PaymentResult? Result { get; private set; }
@@ -18,6 +21,14 @@ namespace Client.Layout.Payment
         public PaymentForm(int orderId)
         {
             InitializeComponent();
+            int width = ClientSize.Width;
+            ClientSize = new Size(width + 325, ClientSize.Height);
+            _lines.SetBounds(width, 15, 310, ClientSize.Height - 74);
+            _phone.SetBounds(width, ClientSize.Height - 46, 310, 28);
+            Controls.AddRange([_lines, _phone]);
+            FormClosing += (_, e) => e.Cancel = _paying;
+            btnConfirm.Enabled = false;
+            rbCash.Enabled = rbTransfer.Enabled = false;
             _orderId = orderId;
             Shown += async (_, _) => await LoadInvoiceAsync();
         }
@@ -37,12 +48,16 @@ namespace Client.Layout.Payment
                 return;
             }
 
-            _total = r.Value!.Total;
+            foreach (var line in r.Value!.Lines)
+                _lines.Items.Add($"{line.Quantity} × {line.Name}   {MoneyFormat.Vnd(line.LineTotal)} {line.Note}");
+            _total = r.Value.Total;
+            _logic.ExpectedTotal = _total;
+            _loaded = true;
+            rbCash.Enabled = rbTransfer.Enabled = true;
             lblTitle.Text = $"Hóa đơn #{_orderId} - {r.Value.TableName}";
             lblTotal.Text = $"Tổng tiền: {MoneyFormat.Vnd(_total)}";
             nudTendered.Value = Math.Min(nudTendered.Maximum, _total);
             UpdateMode();
-            btnConfirm.Enabled = true;
         }
 
         // ===================== Đổi phương thức =====================
@@ -56,7 +71,9 @@ namespace Client.Layout.Payment
             picQr.Visible = !cash;
             UpdateChange();
 
-            if (!cash) _ = LoadQrAsync();
+            btnConfirm.Enabled = _loaded && cash && !_paying;
+            _qrReady = false;
+            if (!cash && rbTransfer.Checked && _loaded) _ = LoadQrAsync();
         }
 
         private void NudTendered_ValueChanged(object sender, EventArgs e) => UpdateChange();
@@ -82,13 +99,28 @@ namespace Client.Layout.Payment
                 rbCash.Checked = true;
                 return;
             }
-            picQr.Image = QRHelper.Create(r.Value!.Payload);
+            if (!rbTransfer.Checked) return;
+            if (r.Value!.Amount != _total)
+            {
+                MessageBox.Show("Hóa đơn đã thay đổi. Hãy mở lại để kiểm tra.");
+                Close();
+                return;
+            }
+            picQr.Image?.Dispose();
+            picQr.Image = QRHelper.Create(r.Value.Payload);
+            _qrReady = true;
+            btnConfirm.Enabled = !_paying;
         }
 
         // ===================== Xác nhận / hủy =====================
         private async void BtnConfirm_Click(object sender, EventArgs e)
         {
-            btnConfirm.Enabled = false;
+            if (_paying || !_loaded || (!rbCash.Checked && !_qrReady)) return;
+            if (rbTransfer.Checked && MessageBox.Show($"Đã nhận đủ {MoneyFormat.Vnd(_total)} trong tài khoản?",
+                "Xác nhận chuyển khoản", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            _logic.CustomerPhone = _phone.Text.Trim();
+            _paying = true;
+            btnCancel.Enabled = rbCash.Enabled = rbTransfer.Enabled = btnConfirm.Enabled = false;
             try
             {
                 var result = rbCash.Checked
@@ -104,13 +136,15 @@ namespace Client.Layout.Payment
                     return;
                 }
 
+                _paying = false;
                 Result = result.Value;
                 DialogResult = DialogResult.OK;
                 Close();
             }
             finally
             {
-                if (!IsDisposed) btnConfirm.Enabled = true;
+                _paying = false;
+                if (!IsDisposed) btnCancel.Enabled = rbCash.Enabled = rbTransfer.Enabled = btnConfirm.Enabled = true;
             }
         }
 

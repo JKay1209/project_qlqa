@@ -1,4 +1,4 @@
-﻿namespace Client.Layout
+namespace Client.Layout
 {
     partial class MainForm
     {
@@ -146,13 +146,12 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackgroundImageLayout = ImageLayout.Zoom;
             ClientSize = new Size(848, 556);
-            Controls.Add(btnSimulation);
             Controls.Add(lblStockAlert);
             Controls.Add(pnlMain);
             DoubleBuffered = true;
             Margin = new Padding(3, 4, 3, 4);
             Name = "MainForm";
-            Text = "MainForm";
+            Text = "Quản lý nhà hàng";
             Load += MainForm_Load;
             pnlMain.ResumeLayout(false);
             ResumeLayout(false);
@@ -167,9 +166,5 @@
         private Button btnLoyalty;
         private Button btnLogout;
         private Label lblStockAlert;
-        private Button btnTable;
-        private Button btnOrder;
-        private Button btnRegisterAccount;
-        private Button btnSimulation;
     }
 }

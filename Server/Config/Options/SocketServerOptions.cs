@@ -1,10 +1,11 @@
-﻿namespace Server.Config.Options;
+namespace Server.Config.Options;
 
 // Ánh xạ mục "SocketServer" trong appsettings.json
 public class SocketServerOptions
 {
     public const string SectionName = "SocketServer";
 
+    public bool LoopbackOnly { get; set; }
     public int Port { get; set; } = 9000;
     public int Backlog { get; set; } = 100;                 // hàng đợi kết nối chờ accept: đủ cho mọi máy nối lại cùng lúc
 

@@ -1,4 +1,4 @@
-﻿using Client.Security;
+using Client.Security;
 using Client.Services;
 using Shared.Enums;
 using Shared.DTOs.Auth;
@@ -93,13 +93,6 @@ namespace Client.Layout.Auth
                 return;
             }
 
-            if (!string.IsNullOrEmpty(email) &&
-                MainForm.MapTaiKhoanEmail.Values.Any(existingEmail => string.Equals(existingEmail, email, StringComparison.OrdinalIgnoreCase)))
-            {
-                MessageBox.Show("Email này đã được sử dụng để đăng ký tài khoản.");
-                return;
-            }
-
             btnRegister.Enabled = false;
             try
             {
@@ -109,12 +102,6 @@ namespace Client.Layout.Auth
 
                 if (ok)
                 {
-                    if (!string.IsNullOrEmpty(email))
-                    {
-                        MainForm.MapTaiKhoanEmail[username] = email;
-                        MainForm.DanhSachDiemKhach[email] = 0;
-                    }
-
                     MessageBox.Show("Tạo tài khoản thành công.");
                     Close();   // quay lại form đã mở nó (đăng nhập hoặc MainForm)
                 }
@@ -130,8 +117,6 @@ namespace Client.Layout.Auth
         }
         private void lnkLogin_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            LoginForm loginForm = new LoginForm();
-
             this.Close();
         }
 
