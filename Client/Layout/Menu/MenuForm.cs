@@ -1,5 +1,8 @@
-﻿using Client.LayoutLogics.Order;
+﻿using Client.Helpers;
+using Client.Layout.Payment;
+using Client.LayoutLogics.Order;
 using Shared.DTOs.Order;
+using Shared.DTOs.Payment;
 using System;
 using System.Drawing;
 using System.Globalization;
@@ -21,6 +24,7 @@ namespace Client.Layout.Menu
         private readonly OrderLogic _orderLogic = new OrderLogic();
         private int _nextMenuItemId = 1;        // simulation id
 
+        public int? OrderId { get; set; }
 
         private sealed class OrderedItem
         {
@@ -441,6 +445,28 @@ namespace Client.Layout.Menu
             Close();
         }
 
+
+        // Xử lý nút Thanh toán
+        private async void btnPay_Click(object sender, EventArgs e)
+        {
+            if (OrderId is not int orderId)
+            {
+                MessageBox.Show(
+                    "Bàn này chưa có order trên Server để thanh toán.\nHãy gửi đơn (Xác nhận) trước, hoặc mở màn hình từ bàn đang có order.",
+                    "Chưa có order", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using var paymentForm = new PaymentForm(orderId);
+            if (paymentForm.ShowDialog(this) != DialogResult.OK || paymentForm.Result is not { } pay)
+                return;   // người dùng hủy hoặc thanh toán thất bại
+
+            ShowLoyaltyPointsAfterPayment(pay);
+
+            DialogResult = DialogResult.OK;
+            Close();
+        }
+
         private static decimal ParsePrice(string priceText)
         {
             if (string.IsNullOrWhiteSpace(priceText))
@@ -458,6 +484,35 @@ namespace Client.Layout.Menu
             }
 
             return decimal.TryParse(digits.ToString(), out decimal value) ? value : 0m;
+        }
+
+
+        // Tách từ btnConfirm_Click cũ để dùng chung cho cả luồng gửi order lẫn luồng thanh toán
+        private void ShowLoyaltyPointsAfterPayment(PaymentResult pay)
+        {
+            int diemCongThem = (int)(_totalPrice / 10000m);
+            string email = MainForm.EmailHienTai;
+            string changeText = pay.Change > 0 ? $"\nTiền thối: {MoneyFormat.Vnd(pay.Change)}" : "";
+
+            if (!string.IsNullOrWhiteSpace(email))
+            {
+                int diemHienCo = MainForm.DanhSachDiemKhach.TryGetValue(email, out int currentPts) ? currentPts : 0;
+                int tongDiemMoi = diemHienCo + diemCongThem;
+                MainForm.DanhSachDiemKhach[email] = tongDiemMoi;
+
+                MessageBox.Show(
+                    $"Thanh toán thành công cho {TableName}.\n{lblTotalPrice.Text}{changeText}\n\n" +
+                    $"Email tích điểm: {email}\n" +
+                    $"Số điểm vừa cộng thêm: +{diemCongThem} điểm\n" +
+                    $"Tổng điểm tích lũy mới: {tongDiemMoi} điểm",
+                    "Thanh toán thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else
+            {
+                MessageBox.Show(
+                    $"Thanh toán thành công cho {TableName}.\n{lblTotalPrice.Text}{changeText}",
+                    "Thanh toán thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
         }
 
         private void flpMonAn_Paint(object sender, PaintEventArgs e)

@@ -400,13 +400,14 @@ namespace Client.Layout.Table
         {
             SelectedTableNumber = tableNumber;
             TableSelected?.Invoke(tableNumber);
+            var order = _tableLogic.GetOpenOrderId(tableNumber);
 
             Label lblTable = FindControl<Label>($"lblTable{tableNumber}");
             string tableName = lblTable != null && !string.IsNullOrWhiteSpace(lblTable.Text)
                 ? lblTable.Text.Trim()
                 : $"Bàn {tableNumber:00}";
 
-            using (MenuForm menuForm = new MenuForm(tableNumber, tableName))
+            using var menuForm = new MenuForm(tableNumber, tableName) { OrderId = order };
             {
                 menuForm.ShowDialog(this);
             }

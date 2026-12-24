@@ -94,6 +94,11 @@ internal sealed class TableLogic : IDisposable
         }
     }
 
+    public int? GetOpenOrderId(int tableId)
+    {
+        lock (_gate) return _openOrders.TryGetValue(tableId, out var o) ? o.Id : null;
+    }
+
     public TableDto? FindTable(int tableId)
     {
         lock (_gate) return _tables.GetValueOrDefault(tableId);
