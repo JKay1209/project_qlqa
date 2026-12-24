@@ -28,6 +28,9 @@
     <Compile Update="Layout\Menu\MenuForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Update="Layout\Payment\PaymentForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Update="Layout\Simulation\SimulationForm.cs">
       <SubType>Form</SubType>
     </Compile>
