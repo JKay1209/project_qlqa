@@ -137,7 +137,9 @@ Lần chạy đầu tiên, server tự tạo dữ liệu mẫu (xem [Dữ liệu
 
 ### 5. Cấu hình địa chỉ Server cho Client
 
-Client mặc định gọi `http://localhost:51280/`. Đặt biến môi trường `QLQA_API_URL` nếu dùng địa chỉ khác. Dùng HTTPS khi kết nối từ máy khác. Đặt `QLQA_AES_KEY` trùng với `SocketServer:AesKey` của server. Có thể chỉ định `QLQA_SERVER_HOST` và `QLQA_SERVER_PORT` để bỏ qua tự dò TCP.
+Client ưu tiên biến môi trường `QLQA_API_URL`. Khi biến này chưa đặt hoặc chỉ chứa khoảng trắng, Client gửi các yêu cầu HTTP, gồm cả đăng nhập, đến `https://reawake-judiciary-thread.ngrok-free.dev/`. Để dùng Server trên cùng máy, đặt `QLQA_API_URL=http://localhost:51280/` trước khi mở Client. Khởi động lại Client sau khi đổi địa chỉ.
+
+Bếp, quản lý thực đơn và sơ đồ bàn dùng kết nối TCP riêng. Đặt `QLQA_AES_KEY` trùng với `SocketServer:AesKey` của Server. Có thể chỉ định `QLQA_SERVER_HOST` và `QLQA_SERVER_PORT` để bỏ qua tự dò TCP trong mạng LAN.
 
 ### 6. Chạy Client
 

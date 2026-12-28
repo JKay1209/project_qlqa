@@ -10,6 +10,9 @@
     <Compile Update="Layout\Inventory\InventoryForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Update="Layout\Kitchen\KitchenCard.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Update="Layout\Kitchen\KitchenForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -23,6 +26,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Update="Layout\Auth\ResetPasswordForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Layout\Menu\CatalogForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Update="Layout\Menu\MenuForm.cs">

@@ -5,14 +5,19 @@ namespace Client.Network.Http
 {
     internal static class HttpClientManager
     {
+        private const string DefaultApiUrl = "https://reawake-judiciary-thread.ngrok-free.dev/";
         private static readonly HttpClient _client = CreateClient();
 
         private static HttpClient CreateClient()
         {
-            var client = new HttpClient()
+            string? configuredUrl = Environment.GetEnvironmentVariable("QLQA_API_URL");
+            string baseUrl = string.IsNullOrWhiteSpace(configuredUrl)
+                ? DefaultApiUrl
+                : configuredUrl.Trim().TrimEnd('/') + "/";
+
+            var client = new HttpClient
             {
-                BaseAddress =
-                    new Uri((Environment.GetEnvironmentVariable("QLQA_API_URL") ?? "http://localhost:51280").TrimEnd('/') + "/"),
+                BaseAddress = new Uri(baseUrl),
                 Timeout = TimeSpan.FromSeconds(15)
             };
 
