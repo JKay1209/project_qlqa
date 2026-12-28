@@ -86,22 +86,23 @@ public sealed class KitchenLogic : IDisposable
     }
 
     // ===================== Gửi lệnh (Protocol: ITEM|reqId|json) =====================
-    public Task<(bool Ok, string? Error)> StartCookingAsync(int orderId, int menuItemId, CancellationToken ct = default)
-        => ChangeAsync(orderId, menuItemId, ItemStatus.Cooking, ct);
+    // Một món có thể xuất hiện nhiều lần trong đơn, mỗi dòng có ghi chú riêng.
+    public Task<(bool Ok, string? Error)> StartCookingAsync(int orderId, int menuItemId, CancellationToken ct = default, int? detailId = null)
+        => ChangeAsync(orderId, menuItemId, ItemStatus.Cooking, ct, detailId);
 
-    public Task<(bool Ok, string? Error)> MarkReadyAsync(int orderId, int menuItemId, CancellationToken ct = default)
-        => ChangeAsync(orderId, menuItemId, ItemStatus.Ready, ct);
+    public Task<(bool Ok, string? Error)> MarkReadyAsync(int orderId, int menuItemId, CancellationToken ct = default, int? detailId = null)
+        => ChangeAsync(orderId, menuItemId, ItemStatus.Ready, ct, detailId);
 
-    public Task<(bool Ok, string? Error)> CancelItemAsync(int orderId, int menuItemId, CancellationToken ct = default)
-        => ChangeAsync(orderId, menuItemId, ItemStatus.Cancelled, ct);
+    public Task<(bool Ok, string? Error)> CancelItemAsync(int orderId, int menuItemId, CancellationToken ct = default, int? detailId = null)
+        => ChangeAsync(orderId, menuItemId, ItemStatus.Cancelled, ct, detailId);
 
     // Không sửa state cục bộ ở đây: Server broadcast ITEM_STATUS cho cả người gửi,
     // OnItemStatusChanged sẽ cập nhật -> mọi máy cùng một nguồn sự thật.
-    private async Task<(bool Ok, string? Error)> ChangeAsync(int orderId, int menuItemId, ItemStatus status, CancellationToken ct)
+    private async Task<(bool Ok, string? Error)> ChangeAsync(int orderId, int menuItemId, ItemStatus status, CancellationToken ct, int? detailId)
     {
         if (_rt is null) return (false, "Màn hình bếp chưa khởi động.");
         if (!CanOperate) return (false, "Bạn không có quyền thao tác món.");
-        try { return await _rt.ChangeItemStatusAsync(orderId, menuItemId, status, ct); }
+        try { return await _rt.ChangeItemStatusAsync(orderId, menuItemId, status, ct, detailId); }
         catch (OperationCanceledException) { return (false, "Đã hủy."); }
     }
 
@@ -132,6 +133,7 @@ public sealed class KitchenLogic : IDisposable
     // ORDER_NEW: Items chỉ gồm các món VỪA gửi -> nối vào order (tạo mới nếu chưa có).
     private void OnOrderReceived(OrderDto o)
     {
+        bool added = false;
         lock (_lock)
         {
             if (!_orders.TryGetValue(o.Id, out var state))
@@ -139,8 +141,12 @@ public sealed class KitchenLogic : IDisposable
 
             foreach (var item in o.Items)
                 if (state.Lines.All(l => l.DetailId != item.DetailId))   // chống trùng
+                {
                     state.Lines.Add(ToLine(item));
+                    added = true;
+                }
         }
+        if (!added) return;
         NewOrderArrived?.Invoke(o.Id);
         Changed?.Invoke();
     }

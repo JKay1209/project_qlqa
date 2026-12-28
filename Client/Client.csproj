@@ -18,6 +18,20 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="Layout\Menu\CatalogForm.cs" />
+    <EmbeddedResource Remove="Layout\Menu\CatalogForm.resx" />
+    <Compile Update="Layout\Menu\Catalog\CatalogForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Layout\Menu\Catalog\CatalogEditForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Layout\Kitchen\KitchenCard.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Update="Properties\Resources.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>

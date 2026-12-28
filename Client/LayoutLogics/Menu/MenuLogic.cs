@@ -19,21 +19,24 @@ internal sealed class MenuLogic : IDisposable
     // Khớp RoutingRules.CanManageMenu phía Server (Server vẫn kiểm tra lại).
     public static bool CanManage => SessionManager.Role is UserRole.Admin or UserRole.Manager;
 
-    public void Start()
+    public void Start(bool refreshOnConnect = false)
     {
         if (_rt is not null) return;
         _rt = SocketManager.Realtime;
         _rt.MenuChanged += OnChanged;
+        if (refreshOnConnect) _rt.Authenticated += OnAuthenticated;
     }
 
     public void Dispose()
     {
         if (_rt is null) return;
         _rt.MenuChanged -= OnChanged;
+        _rt.Authenticated -= OnAuthenticated;
         _rt = null;
     }
 
     private void OnChanged() => Changed?.Invoke();
+    private void OnAuthenticated(UserRole role) => OnChanged();
 
     // ===================== Đọc / tìm kiếm =====================
     public Task<(bool Ok, MenuDto? Data, string? Error)> LoadAsync(
